@@ -1,0 +1,17 @@
+# Mat Studio
+
+Free cutting-mat wallpapers for any screen. Pick your device, style the mat, drop text in the middle, add holographic stickers and sunlight, then download a PNG at your screen's exact resolution.
+
+Based on [Cutting mat bg generator](https://cutting-mat-generator.vercel.app/) by [@marijanapav](https://twitter.com/marijanapav).
+
+## Features
+
+- **Devices:** iPhone, Pixel, Galaxy, iPad, MacBook, monitors (Full HD to 4K and ultrawide), Apple Watch, or a custom size. The grid is rebuilt for each screen so cells stay square.
+- **Mat:** colour presets or custom colours, cells, subdivisions, padding, opacity, edge ticks, numbers, radius and angle guides, sparkles.
+- **Text:** centred text in 21 Google Fonts. The grid fades out around the letters instead of sitting behind a box.
+- **Stickers:** 12 built-in stickers, or upload your own image and it becomes a die-cut holographic sticker (with optional background removal and a peeling corner). Drag to move, corner handles to resize, top handle to rotate.
+- **Light:** window blinds, sun rays or spotlight, from any side or the front. Sticker shadows follow the light.
+
+## Run it
+
+It's a single HTML file with no build step. Open `index.html` in a browser, or host it on GitHub Pages.
