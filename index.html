@@ -47,6 +47,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .sw{appearance:none;-webkit-appearance:none;width:30px;height:18px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;margin:0;flex:none;transition:background .15s}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--mut);transition:transform .15s,background .15s}
 .sw:checked{background:var(--ink)}.sw:checked::after{transform:translateX(12px);background:var(--bg)}
+textarea.txt{height:auto;min-height:76px;padding:9px 10px;resize:vertical;line-height:1.35}
 select,.txt,input[type=number]{width:100%;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:0 10px;height:36px;font-size:13px}
 select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
 .fld{display:grid;gap:6px;margin:6px 0 10px}
@@ -91,6 +92,7 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
 .hd::before{content:"";position:absolute;inset:-12px}
 .hd[data-h=nw]{left:-8px;top:-8px;cursor:nwse-resize}.hd[data-h=ne]{right:-8px;top:-8px;cursor:nesw-resize}
 .hd[data-h=sw]{left:-8px;bottom:-8px;cursor:nesw-resize}.hd[data-h=se]{right:-8px;bottom:-8px;cursor:nwse-resize}
+.hd[data-h=p]{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#ffd23f;border:2px solid #111;cursor:move;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .hd[data-h=r]{left:50%;top:-38px;margin-left:-8px;width:16px;height:16px;border-radius:50%;cursor:grab}
 .hd[data-h=r]::after{content:"";position:absolute;left:50%;top:15px;width:1.5px;height:22px;margin-left:-.75px;background:#fff;pointer-events:none}
 .stbar{position:absolute;z-index:5;display:flex;gap:2px;padding:3px;background:#161616;border:1px solid #2e2e2e;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.4);color:#eee}
@@ -165,11 +167,18 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
     <h2>Text</h2>
     <p>Sits in the middle. The grid fades out around it.</p>
     <hr>
-    <div class="fld"><span class="lbl">Text</span><input class="txt" data-k="text.content" placeholder="Leave empty for none" aria-label="Text"></div>
+    <div class="fld"><span class="lbl">Text</span><textarea class="txt" data-k="text.content" rows="3" placeholder="Leave empty for none. Press Enter for a new line." aria-label="Text"></textarea></div>
     <div class="fld"><span class="lbl">Font</span><select data-k="text.font" id="font" aria-label="Font"></select></div>
     <label class="rng"><span class="lbl">Size</span><input type="range" data-k="text.size" min="30" max="520" step="2"><output></output></label>
     <label class="rng"><span class="lbl">Position</span><input type="range" data-k="text.y" min="0.05" max="0.95" step="0.01"><output></output></label>
+    <label class="rng"><span class="lbl">Letter spacing</span><input type="range" data-k="text.spacing" min="-10" max="60" step="1"><output></output></label>
+    <label class="rng"><span class="lbl">Line height</span><input type="range" data-k="text.lineH" min="0.7" max="1.8" step="0.05"><output></output></label>
+    <label class="rng"><span class="lbl">Opacity</span><input type="range" data-k="text.opacity" min="0.1" max="1" step="0.01"><output></output></label>
     <label class="row"><span class="lbl">Bold</span><input type="checkbox" class="sw" id="bold"></label>
+    <label class="row"><span class="lbl">Italic</span><input type="checkbox" class="sw" data-k="text.italic"></label>
+    <label class="row"><span class="lbl">All caps</span><input type="checkbox" class="sw" data-k="text.upper"></label>
+    <label class="row"><span class="lbl">Same colour as lines</span><input type="checkbox" class="sw" data-k="text.matchLine"></label>
+    <div class="colors" id="textCol"><label><input type="color" data-k="text.color"> Text colour</label></div>
     <label class="row"><span class="lbl">Clear grid behind text</span><input type="checkbox" class="sw" data-k="text.knock"></label>
    </section>
 
@@ -184,6 +193,10 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
      <label class="rng"><span class="lbl">Rotation</span><input type="range" data-s="rot" min="-180" max="180" step="1"><output></output></label>
      <div class="fld"><span class="lbl">Border</span><select data-s="border" aria-label="Border"><option value="holo">Holographic</option><option value="white">White</option><option value="none">None</option></select></div>
      <label class="row"><span class="lbl">Peeling corner</span><input type="checkbox" class="sw" data-s="peel"></label>
+     <div class="sub" data-needs="peel">
+      <label class="rng"><span class="lbl">Corner</span><input type="range" data-s="peelAng" min="0" max="359" step="1"><output></output></label>
+      <label class="rng"><span class="lbl">Amount</span><input type="range" data-s="peelAmt" min="0.04" max="0.45" step="0.01"><output></output></label>
+     </div>
      <label class="row" id="upOnly"><span class="lbl">Remove background</span><input type="checkbox" class="sw" data-s="rmbg"></label>
      <div class="btns"><button class="btn" id="dup">Duplicate</button><button class="btn" id="del">Delete</button></div>
     </div>
@@ -193,11 +206,15 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
     <h2>Light</h2>
     <p>Sunlight across the mat. Sticker shadows follow it.</p>
     <hr>
-    <div class="fld"><span class="lbl">Style</span><select data-k="light.type" aria-label="Light style"><option value="off">Off</option><option value="blinds">Window blinds</option><option value="rays">Sun rays</option><option value="spot">Spotlight</option></select></div>
+    <div class="fld"><span class="lbl">Style</span><select data-k="light.type" aria-label="Light style"><option value="off">Off</option><option value="blinds">Window blinds</option><option value="rays">Sun rays</option><option value="spot">Spotlight</option><option value="panes">Window panes</option><option value="dapple">Leafy dapple</option><option value="glow">Side glow</option></select></div>
     <div id="lightOpts">
      <div class="row" style="align-items:flex-start;padding:4px 0 8px"><span class="lbl">Comes from</span><div class="pad" id="dirpad"></div></div>
      <label class="rng"><span class="lbl">Strength</span><input type="range" data-k="light.intensity" min="0" max="1.4" step="0.01"><output></output></label>
      <label class="rng"><span class="lbl">Softness</span><input type="range" data-k="light.soft" min="10" max="160" step="1"><output></output></label>
+     <label class="rng" data-lt="blinds rays panes dapple"><span class="lbl">Count</span><input type="range" data-k="light.bands" min="1" max="14" step="1"><output></output></label>
+     <label class="rng" data-lt="blinds rays panes dapple"><span class="lbl">Width</span><input type="range" data-k="light.bandW" min="0.1" max="0.9" step="0.01"><output></output></label>
+     <label class="rng" data-lt="blinds panes"><span class="lbl">Angle</span><input type="range" data-k="light.bandAngle" min="-90" max="90" step="1"><output></output></label>
+     <button class="btn" data-lt="rays dapple" id="shuffle" style="width:100%;margin:6px 0 4px">Shuffle pattern</button>
     </div>
    </section>
 
@@ -217,7 +234,7 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
     </div>
     <div class="cut" id="cut"></div>
    </div>
-   <div class="sel" id="sel" hidden><span class="hd" data-h="r" title="Rotate (Shift: free)"></span><span class="hd" data-h="nw"></span><span class="hd" data-h="ne"></span><span class="hd" data-h="sw"></span><span class="hd" data-h="se"></span></div>
+   <div class="sel" id="sel" hidden><span class="hd" data-h="r" title="Rotate (Shift: free)"></span><span class="hd" data-h="nw"></span><span class="hd" data-h="ne"></span><span class="hd" data-h="sw"></span><span class="hd" data-h="se"></span><span class="hd" data-h="p" title="Drag to peel" hidden></span></div>
    <div class="stbar" id="stbar" hidden>
     <button data-a="border" title="Change border">Border: <b id="bLbl">Holo</b></button>
     <button data-a="peel" title="Peeling corner">Peel</button><i></i>
@@ -225,7 +242,7 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
     <button data-a="dup" title="Duplicate">Copy</button>
     <button data-a="del" class="x" title="Delete">Delete</button>
    </div>
-   <p class="hint">drag to move · corners resize · top dot rotates · Delete key removes</p>
+   <p class="hint">drag to move · corners resize · top dot rotates · yellow dot peels</p>
   </div>
  </main>
 </div>
@@ -314,6 +331,8 @@ function buildLight(W,H){
  if(L.type==='blinds'){c.save();c.translate(cx,cy);c.rotate(L.bandAngle*Math.PI/180);const per=D/L.bands,bw=per*L.bandW;for(let i=-L.bands;i<=L.bands;i++){c.globalAlpha=.7+.3*r();c.fillRect(-D,i*per-bw/2,2*D,bw*(.8+.4*r()))}c.restore()}
  else if(L.type==='rays'){const ox=cx+vx*D*.62,oy=cy+vy*D*.62,base=Math.atan2(cy-oy,cx-ox),n=L.bands*2+3,spread=1;for(let i=0;i<n;i++){const t=base-spread/2+spread*(i+r()*.6)/n,w=spread/n*(.2+L.bandW)*(.6+.8*r());c.globalAlpha=.35+.65*r();c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+Math.cos(t-w/2)*D*2,oy+Math.sin(t-w/2)*D*2);c.lineTo(ox+Math.cos(t+w/2)*D*2,oy+Math.sin(t+w/2)*D*2);c.fill()}const g=c.createRadialGradient(ox,oy,0,ox,oy,D*.9);g.addColorStop(0,'rgba(255,255,255,.8)');g.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=1;c.fillStyle=g;c.fillRect(0,0,dw,dh)}
  else if(L.type==='spot'){const px=L.front?cx:cx+vx*dw*.28,py=L.front?dh*.42:cy+vy*dh*.22,g=c.createRadialGradient(px,py,0,px,py,D*.5);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,dw,dh)}
+ else if(L.type==='panes'){const n=clamp(L.bands,1,4),ox=L.front?cx:cx+vx*D*.12,oy=L.front?cy:cy+vy*D*.12;c.save();c.translate(ox,oy);c.rotate(L.bandAngle*Math.PI/180);if(!L.front)c.transform(1,0,-.35*Math.sign(vx||1),1,0,0);const Wd=D*.62,Hd=D*.78,m=D*.024*(1.25-L.bandW),pw=(Wd-m*(n-1))/n,ph=(Hd-m)/2;for(let i=0;i<n;i++)for(let j=0;j<2;j++){c.globalAlpha=.85+.15*r();c.fillRect(-Wd/2+i*(pw+m),-Hd/2+j*(ph+m),pw,ph)}c.restore()}
+ else if(L.type==='glow'){const px=L.front?cx:cx+vx*dw*.62,py=L.front?-dh*.05:cy+vy*dh*.62,g=c.createRadialGradient(px,py,0,px,py,D*.75);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,dw,dh);c.globalAlpha=.6;c.fillRect(0,0,dw,dh)}
  else{const n=20+L.bands*10;for(let i=0;i<n;i++){c.globalAlpha=.4+.6*r();c.beginPath();const rr=D*(.015+.06*L.bandW*r());c.ellipse(r()*dw,r()*dh,rr,rr*(.5+.5*r()),r()*3,0,7);c.fill()}}
  if(!L.front&&L.falloff>0){c.globalCompositeOperation='destination-in';c.globalAlpha=1;const g=c.createLinearGradient(cx+vx*D/2,cy+vy*D/2,cx-vx*D/2,cy-vy*D/2);g.addColorStop(0,'#000');g.addColorStop(1,`rgba(0,0,0,${1-L.falloff})`);c.fillStyle=g;c.fillRect(0,0,dw,dh)}
  const data=c.getImageData(0,0,sw,sh).data;
@@ -449,13 +468,14 @@ const selSt=()=>stickers.find(s=>s.id===selId);
 function placeSel(){const st=selSt(),el=$('#sel'),bar=$('#stbar');if(!st||!ready(st)){el.hidden=bar.hidden=true;return}
  const[dw,dh]=dims(),fr=frameEl.getBoundingClientRect(),sr=$('#stageIn').getBoundingClientRect(),f=fr.width/dw,[w,h]=stSize(st),bb=bbox(st),bw=(bb[2]-bb[0])*w*f+10,bh=(bb[3]-bb[1])*h*f+10,lx=((bb[0]+bb[2])/2-.5)*w*f,ly=((bb[1]+bb[3])/2-.5)*h*f,ra=st.rot*Math.PI/180,cx=fr.left-sr.left+st.x*dw*f+lx*Math.cos(ra)-ly*Math.sin(ra),cy=fr.top-sr.top+st.y*dh*f+lx*Math.sin(ra)+ly*Math.cos(ra);
  el.hidden=false;Object.assign(el.style,{width:bw+'px',height:bh+'px',left:cx-bw/2+'px',top:cy-bh/2+'px',transform:`rotate(${st.rot}deg)`});
+ {const ph=el.querySelector('[data-h=p]');ph.hidden=!st.peel;if(st.peel){const P=proc(st),sc=w*f/P.width,dd=Math.min(P.width,P.height)/2*.96*(1-2*st.peelAmt)*sc,pa=st.peelAng*Math.PI/180;ph.style.left=(bw/2-lx+Math.cos(pa)*dd)+'px';ph.style.top=(bh/2-ly+Math.sin(pa)*dd)+'px'}}
  bar.hidden=false;$('#bLbl').textContent={holo:'Holo',white:'White',silver:'Silver',none:'None'}[st.border];bar.querySelector('[data-a=peel]').setAttribute('aria-pressed',!!st.peel);
  const rad=Math.hypot(bw,bh)/2,bwid=bar.offsetWidth,bht=bar.offsetHeight;let by=cy-rad-bht-30;if(by<8)by=cy+rad+12;if(by+bht>sr.height-8)by=Math.max(8,cy-bht/2);bar.style.left=clamp(cx-bwid/2,8,sr.width-bwid-8)+'px';bar.style.top=by+'px'}
 function bbox(st){const P=peeled(st);if(st._bbP===P)return st._bb;const n=64,c=mk(n,n),x=c.getContext('2d');x.drawImage(P,0,0,n,n);let d;try{d=x.getImageData(0,0,n,n).data}catch(e){return[0,0,1,1]}let a=n,b=n,e2=-1,f=-1;for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(d[(j*n+i)*4+3]>40){if(i<a)a=i;if(i>e2)e2=i;if(j<b)b=j;if(j>f)f=j}const bb=e2<0?[0,0,1,1]:[a/n,b/n,(e2+1)/n,(f+1)/n];st._bbP=P;st._bb=bb;return bb}
 let hdrag=null;
 $('#sel').addEventListener('pointerdown',e=>{const hd=e.target.closest('.hd'),st=selSt();if(!hd||!st)return;e.preventDefault();e.stopPropagation();hd.setPointerCapture(e.pointerId);const fr=frameEl.getBoundingClientRect(),[dw,dh]=dims(),f=fr.width/dw,c={x:fr.left+st.x*dw*f,y:fr.top+st.y*dh*f};hdrag={st,t:hd.dataset.h,c,d0:Math.max(4,Math.hypot(e.clientX-c.x,e.clientY-c.y)),a0:Math.atan2(e.clientY-c.y,e.clientX-c.x),size:st.size,rot:st.rot}});
 addEventListener('pointermove',e=>{if(!hdrag)return;const{st,c}=hdrag,d=Math.hypot(e.clientX-c.x,e.clientY-c.y),a=Math.atan2(e.clientY-c.y,e.clientX-c.x);
- if(hdrag.t==='r'){let g=hdrag.rot+(a-hdrag.a0)*180/Math.PI;g=((g+540)%360)-180;if(!e.shiftKey){const n=Math.round(g/45)*45;if(Math.abs(g-n)<5)g=n}st.rot=Math.round(g)}else st.size=clamp(hdrag.size*d/hdrag.d0,.04,1);
+ if(hdrag.t==='p'){const ra=-st.rot*Math.PI/180,dx=e.clientX-c.x,dy=e.clientY-c.y,qx=dx*Math.cos(ra)-dy*Math.sin(ra),qy=dx*Math.sin(ra)+dy*Math.cos(ra),fr=frameEl.getBoundingClientRect(),[dw]=dims(),[w]=stSize(st),P=proc(st),R=Math.min(P.width,P.height)/2*.96*w*(fr.width/dw)/P.width;st.peelAng=Math.round((Math.atan2(qy,qx)*180/Math.PI+360)%360);st.peelAmt=+clamp((1-Math.hypot(qx,qy)/R)/2,.04,.45).toFixed(3)}else if(hdrag.t==='r'){let g=hdrag.rot+(a-hdrag.a0)*180/Math.PI;g=((g+540)%360)-180;if(!e.shiftKey){const n=Math.round(g/45)*45;if(Math.abs(g-n)<5)g=n}st.rot=Math.round(g)}else st.size=clamp(hdrag.size*d/hdrag.d0,.04,1);
  syncSelVals();frame()});
 addEventListener('pointerup',()=>{if(hdrag){hdrag=null;save()}});
 $('#stbar').addEventListener('click',e=>{const b=e.target.closest('button'),st=selSt();if(!b||!st)return;const a=b.dataset.a;
@@ -484,9 +504,9 @@ cv.addEventListener('wheel',e=>{const st=selSt();if(!st)return;e.preventDefault(
 cv.addEventListener('keydown',e=>{const st=selSt();if(!st)return;const n=e.shiftKey?.02:.004;if(e.key==='Delete'||e.key==='Backspace'){delSel();e.preventDefault();return}const m={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];if(m){st.x+=m[0];st.y+=m[1];e.preventDefault();frame();save()}});
 
 /* ---------- sticker editor ---------- */
-function syncSelVals(){const st=selSt();if(!st)return;$$('[data-s]').forEach(el=>{const v=st[el.dataset.s];if(el.type==='checkbox')el.checked=!!v;else el.value=v;outp(el)});$('#upOnly').hidden=st.kind!=='upload'}
+function syncSelVals(){const st=selSt();if(!st)return;$$('[data-s]').forEach(el=>{const v=st[el.dataset.s];if(el.type==='checkbox')el.checked=!!v;else el.value=v;outp(el)});$('#upOnly').hidden=st.kind!=='upload';$$('[data-needs]').forEach(x=>x.hidden=!st[x.dataset.needs])}
 function syncSel(){$('#sted').hidden=!selSt();syncSelVals()}
-$$('[data-s]').forEach(el=>el.addEventListener('input',()=>{const st=selSt();if(!st)return;const p=el.dataset.s;st[p]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(p==='border')st.finish=st.border==='holo'?'shimmer':'none';outp(el);frame();save()}));
+$$('[data-s]').forEach(el=>el.addEventListener('input',()=>{const st=selSt();if(!st)return;const p=el.dataset.s;st[p]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;if(p==='border')st.finish=st.border==='holo'?'shimmer':'none';outp(el);$$('[data-needs]').forEach(x=>x.hidden=!st[x.dataset.needs]);frame();save()}));
 function delSel(){stickers=stickers.filter(s=>s.id!==selId);select(null);save()}
 $('#del').onclick=delSel;
 $('#dup').onclick=()=>{const st=selSt();if(!st)return;const{id,_p,_pk,_pp,_ppk,...r}=st;const n=newSticker({...r,x:st.x+.05,y:st.y+.04});n.img=st.img;stickers.push(n);select(n.id);save()};
@@ -511,7 +531,7 @@ const getP=p=>p.split('.').reduce((o,k)=>o[k],S);
 const setP=(p,v)=>{const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v};
 function outp(el){const o=el.parentElement.querySelector('output');if(!o)return;const v=+el.value,st=+el.step||1;o.textContent=st<1?v.toFixed(2):v}
 let customOpen=false;
-function vis(){$('#customWH').hidden=S.dev!=='custom';$('#lightOpts').hidden=S.light.type==='off';
+function vis(){$('#customWH').hidden=S.dev!=='custom';$('#textCol').hidden=S.text.matchLine;$('#lightOpts').hidden=S.light.type==='off';$$('[data-lt]').forEach(el=>el.hidden=!el.dataset.lt.split(' ').includes(S.light.type));
  const preset=MATS.some(m=>m[1]===S.mat.surface&&m[2]===S.mat.line);$('#customCol').hidden=!(customOpen||!preset);
  $$('#swatches .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c?(customOpen||!preset):(!customOpen&&b.dataset.s===S.mat.surface&&b.dataset.l===S.mat.line)));
  $$('#dirpad button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==='front'?S.light.front:(!S.light.front&&+b.dataset.d===S.light.dir)))}
@@ -531,6 +551,7 @@ $('#swatches').addEventListener('click',e=>{const b=e.target.closest('.chip');if
 const DIRS=[225,270,315,180,'front',0,135,90,45];
 $('#dirpad').innerHTML=DIRS.map(d=>d==='front'?`<button data-d="front" aria-label="From the front" title="Front"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5" fill="currentColor"/></svg></button>`:`<button data-d="${d}" aria-label="From ${d} degrees"><svg viewBox="0 0 20 20" style="transform:rotate(${d+180}deg)"><path d="M3 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
 $('#dirpad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d==='front')S.light.front=true;else{S.light.front=false;S.light.dir=+b.dataset.d}changed('light.dir')});
+$('#shuffle').onclick=()=>{S.light.seed=(S.light.seed*7+11)%997;changed('light.seed')};
 const root=document.documentElement;try{const t=localStorage.getItem('matstudio-theme');if(t)root.dataset.theme=t}catch(e){}
 $('#theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('matstudio-theme',root.dataset.theme)}catch(e){}};
 
