@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mat-studio.jess.win/sitemap.xml
