@@ -96,6 +96,15 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
 .lock .sb svg{height:calc(var(--fw)*.035);width:auto}
 .lock .date{margin-top:calc(var(--fw)*var(--lt,.29));font-size:calc(var(--fw)*var(--ld,.05));font-weight:600}
 .lock .clock{font-size:calc(var(--fw)*var(--lc,.25));font-weight:700;line-height:1;letter-spacing:-.02em;opacity:.88}
+.macu{display:none}
+.lock[data-os=mac] .macu{display:flex;flex-direction:column;align-items:center;gap:calc(var(--fw)*.006);position:absolute;left:0;right:0;bottom:calc(var(--fw)*.05)}
+.macu i{width:calc(var(--fw)*.042);height:calc(var(--fw)*.042);border-radius:50%;background:rgba(255,255,255,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.macu b{font-size:calc(var(--fw)*.012);font-weight:600}
+.macu span{font-size:calc(var(--fw)*.009);padding:calc(var(--fw)*.003) calc(var(--fw)*.012);border-radius:999px;background:rgba(255,255,255,.22)}
+.lock[data-os=mac] .clock{font-weight:600}
+.lock[data-os=win]{text-align:left}
+.lock[data-os=win] .clock{position:absolute;left:calc(var(--fw)*.04);bottom:calc(var(--fw)*.085);font-size:calc(var(--fw)*.075);font-weight:300;font-family:"Segoe UI Variable","Segoe UI",-apple-system,Arial,sans-serif;opacity:.95}
+.lock[data-os=win] .date{position:absolute;left:calc(var(--fw)*.042);bottom:calc(var(--fw)*.05);margin:0;font-size:calc(var(--fw)*.02);font-weight:400;font-family:"Segoe UI Variable","Segoe UI",-apple-system,Arial,sans-serif}
 .sel{position:absolute;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);border-radius:4px;pointer-events:none;z-index:4}
 .hd{position:absolute;width:14px;height:14px;background:#fff;border:1px solid rgba(0,0,0,.35);border-radius:3px;pointer-events:auto;touch-action:none}
 .hd::before{content:"";position:absolute;inset:-12px}
@@ -247,6 +256,7 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
      <div class="sb"><span>9:41</span><svg viewBox="0 0 64 14" fill="#fff"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="8" rx="1"/><rect x="10" y="3" width="3" height="11" rx="1"/><rect x="15" y="0" width="3" height="14" rx="1"/><path d="M30 13.5l-2.6-3a4 4 0 015.2 0zM24.7 7.4a8 8 0 0110.6 0l-1.6 1.8a5.6 5.6 0 00-7.4 0zM22 4.4a12 12 0 0116 0l-1.6 1.8a9.6 9.6 0 00-12.8 0z"/><rect x="42" y="1" width="19" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="44" y="3" width="15" height="8" rx="2"/><rect x="62" y="5" width="1.6" height="4" rx=".8" opacity=".5"/></svg></div>
      <div class="date" id="ldate"></div>
      <div class="clock">9:41</div>
+     <div class="macu"><i></i><b>Your Name</b><span>Enter Password</span></div>
     </div>
     <div class="cut" id="cut"></div>
    </div>
@@ -338,6 +348,11 @@ const U=()=>{const[w,h]=dims();return Math.min(w,h)/1200};
 function geom(){const[dw,dh]=dims(),u=U(),M=S.mat,pad=M.pad*u,top=pad+M.padTop*u;const x0=pad,y0=top,iw=dw-2*pad,ih=Math.max(10,dh-top-pad);const cell=Math.min(iw,ih)/M.cols;const nx=Math.floor(iw/cell+1e-6),ny=Math.floor(ih/cell+1e-6);return{dw,dh,u,pad,x0,y0,iw,ih,cell,nx,ny,ox:(iw-nx*cell)/2,oy:(ih-ny*cell)/2}}
 
 /* ---------- light ---------- */
+function blurAlpha(ctx,w,h,r){if(r<1)return;const id=ctx.getImageData(0,0,w,h),d=id.data,n=w*h,a=new Float32Array(n),b=new Float32Array(n),q=2*r+1;for(let i=0;i<n;i++)a[i]=d[i*4+3];
+ const pass=(src,dst,len,cnt,stride,step)=>{for(let l=0;l<cnt;l++){const o=l*stride;let s=0;for(let i=-r;i<=r;i++)s+=src[o+clamp(i,0,len-1)*step];for(let i=0;i<len;i++){dst[o+i*step]=s/q;s+=src[o+clamp(i+r+1,0,len-1)*step]-src[o+clamp(i-r,0,len-1)*step]}}};
+ for(let k=0;k<3;k++){pass(a,b,w,h,w,1);pass(b,a,h,w,1,w)}
+ for(let i=0;i<n;i++){d[i*4]=d[i*4+1]=d[i*4+2]=255;d[i*4+3]=a[i]}ctx.putImageData(id,0,0)}
+const free=(...cs)=>cs.forEach(c=>{if(c){c.width=c.height=0}});
 function buildLight(W,H){
  const L=S.light,[dw,dh]=dims();if(L.type==='off')return null;
  const step=Math.max(3,L.soft*U()/5),sw=Math.max(8,Math.round(dw/step)),sh=Math.max(8,Math.round(dh/step));
@@ -351,10 +366,11 @@ function buildLight(W,H){
  else if(L.type==='glow'){const px=L.front?cx:cx+vx*dw*.62,py=L.front?-dh*.05:cy+vy*dh*.62,g=c.createRadialGradient(px,py,0,px,py,D*.75);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,dw,dh);c.globalAlpha=.6;c.fillRect(0,0,dw,dh)}
  else{const n=20+L.bands*10;for(let i=0;i<n;i++){c.globalAlpha=.4+.6*r();c.beginPath();const rr=D*(.015+.06*L.bandW*r());c.ellipse(r()*dw,r()*dh,rr,rr*(.5+.5*r()),r()*3,0,7);c.fill()}}
  if(!L.front&&L.falloff>0){c.globalCompositeOperation='destination-in';c.globalAlpha=1;const g=c.createLinearGradient(cx+vx*D/2,cy+vy*D/2,cx-vx*D/2,cy-vy*D/2);g.addColorStop(0,'#000');g.addColorStop(1,`rgba(0,0,0,${1-L.falloff})`);c.fillStyle=g;c.fillRect(0,0,dw,dh)}
+ blurAlpha(c,sw,sh,Math.max(1,Math.round(L.soft*U()*.5/step)));
  const data=c.getImageData(0,0,sw,sh).data;
- const mid=mk(Math.min(W,sw*4),Math.min(H,sh*4)),mc=mid.getContext('2d');mc.imageSmoothingQuality='high';if(typeof mc.filter==='string'){mc.filter=`blur(${(L.soft*U()*.55*mid.width/dw).toFixed(2)}px)`}mc.drawImage(m,0,0,mid.width,mid.height);
+ const mid=mk(Math.min(W,sw*4),Math.min(H,sh*4)),mc=mid.getContext('2d');mc.imageSmoothingQuality='high';mc.drawImage(m,0,0,mid.width,mid.height);
  const shade=mk(W,H),s=shade.getContext('2d');s.imageSmoothingQuality='high';s.fillStyle=rgba(mix(S.mat.surface,'#000000',.65),L.shadow);s.fillRect(0,0,W,H);s.globalCompositeOperation='destination-out';s.drawImage(mid,0,0,W,H);
- const glow=mk(W,H),g=glow.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(mid,0,0,W,H);g.globalCompositeOperation='source-in';g.fillStyle=mix('#ffffff','#ffc98c',L.warmth);g.fillRect(0,0,W,H);
+ const glow=mk(W,H),g=glow.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(mid,0,0,W,H);g.globalCompositeOperation='source-in';g.fillStyle=mix('#ffffff','#ffc98c',L.warmth);g.fillRect(0,0,W,H);free(m,mid);
  return{shade,glow,sw,sh,data,dw,dh};
 }
 const lightAt=(Lt,x,y)=>{const ix=clamp(Math.floor(x/Lt.dw*Lt.sw),0,Lt.sw-1),iy=clamp(Math.floor(y/Lt.dh*Lt.sh),0,Lt.sh-1);return Lt.data[(iy*Lt.sw+ix)*4+3]/255};
@@ -398,8 +414,8 @@ function buildBase(W,H,k,Lt){
  if(M.noise>0){c.save();c.globalAlpha=M.noise*.45;c.globalCompositeOperation='overlay';c.fillStyle=c.createPattern(noiseTile(),'repeat');c.fillRect(0,0,dw,dh);c.restore()}
  const gl=mk(W,H),g2=gl.getContext('2d');g2.scale(k,k);drawGrid(g2,G,Lt);
  const has=T.content.trim().length>0;
- if(has&&T.knock){const u=U(),OFF=dw*3;g2.save();g2.globalCompositeOperation='destination-out';g2.shadowColor='#000';g2.shadowBlur=T.feather*u*k;g2.shadowOffsetX=-OFF*k;g2.fillStyle=g2.strokeStyle='#000';g2.lineJoin='round';g2.lineWidth=Math.max(.01,T.knockPad*u*2);textLines(g2,OFF,T.knockPad>0);g2.restore()}
- c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(gl,0,0);c.restore();
+ if(has&&T.knock){const u=U(),q=2,mw=Math.ceil(W/q),mh=Math.ceil(H/q),mc=mk(mw,mh),mx=mc.getContext('2d');mx.scale(k/q,k/q);mx.fillStyle=mx.strokeStyle='#000';mx.lineJoin='round';mx.lineWidth=Math.max(.01,T.knockPad*u*2);textLines(mx,0,T.knockPad>0);blurAlpha(mx,mw,mh,Math.round(T.feather*u*k/q/2.2));g2.save();g2.setTransform(1,0,0,1,0,0);g2.globalCompositeOperation='destination-out';g2.imageSmoothingEnabled=true;g2.drawImage(mc,0,0,W,H);g2.restore();free(mc)}
+ c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(gl,0,0);c.restore();free(gl);
  if(has){c.save();c.globalAlpha=T.opacity;c.fillStyle=T.matchLine?M.line:T.color;textLines(c);c.restore()}
  return cv;
 }
@@ -425,7 +441,7 @@ function proc(st){
  const key=[st.border,st.bw,st.shape,st.finish,st.rmbg,st.tol].join('|');if(st._p&&st._pk===key)return st._p;
  const img=st.img,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,sc=760/Math.max(iw,ih);let w=Math.round(iw*sc),h=Math.round(ih*sc);
  const R=mk(w,h),rc=R.getContext('2d');rc.drawImage(img,0,0,w,h);if(st.rmbg&&st.kind==='upload')removeBg(rc,w,h,st.tol);
- let C=R;if(st.shape!=='auto'){const s=Math.min(w,h);C=mk(s,s);const cc=C.getContext('2d');cc.beginPath();if(st.shape==='circle')cc.arc(s/2,s/2,s/2,0,7);else cc.roundRect(0,0,s,s,s*.2);cc.clip();cc.drawImage(R,(s-w)/2,(s-h)/2);w=h=s}
+ let C=R;if(st.shape!=='auto'){const s=Math.min(w,h);C=mk(s,s);const cc=C.getContext('2d');cc.beginPath();if(st.shape==='circle')cc.arc(s/2,s/2,s/2,0,7);else if(cc.roundRect)cc.roundRect(0,0,s,s,s*.2);else{const q=s*.2;cc.moveTo(q,0);cc.arcTo(s,0,s,s,q);cc.arcTo(s,s,0,s,q);cc.arcTo(0,s,0,0,q);cc.arcTo(0,0,s,0,q);cc.closePath()}cc.clip();cc.drawImage(R,(s-w)/2,(s-h)/2);w=h=s}
  const mx=Math.max(w,h),t=st.border==='none'?0:Math.round(st.bw*mx),pad=t+Math.round(.05*mx),W=w+2*pad,H=h+2*pad,out=mk(W,H),o=out.getContext('2d');
  if(t>0){const sil=mk(w,h),s=sil.getContext('2d');s.drawImage(C,0,0);s.globalCompositeOperation='source-in';s.fillStyle='#000';s.fillRect(0,0,w,h);
   const D=mk(W,H),d=D.getContext('2d');for(const rr of[t,t*.66,t*.33])for(let i=0;i<40;i++){const a=i/40*Math.PI*2;d.drawImage(sil,pad+Math.cos(a)*rr,pad+Math.sin(a)*rr)}d.drawImage(D,0,0);
@@ -471,8 +487,8 @@ function fit(){
  if(d.f==='island')Object.assign(cut.style,{top:fw*.03+'px',width:fw*.3+'px',height:fw*.088+'px',borderRadius:'999px'});
  if(d.f==='notch')Object.assign(cut.style,{top:'0px',width:fw*.44+'px',height:fw*.075+'px',borderRadius:`0 0 ${fw*.05}px ${fw*.05}px`});
  if(d.f==='punch')Object.assign(cut.style,{top:fw*.03+'px',width:fw*.035+'px',height:fw*.035+'px',borderRadius:'50%'});
- const showLock=S.lock&&['island','notch','punch','home','tablet'].includes(d.f);$('#lock').hidden=!showLock;
- const tab=d.f==='tablet'||S.land;frameEl.style.setProperty('--lt',tab?.1:.29);frameEl.style.setProperty('--ld',tab?.026:.05);frameEl.style.setProperty('--lc',tab?.12:.25);$('#lock .sb').hidden=d.f==='home'||tab;
+ const os=['laptop'].includes(d.f)?'mac':d.f==='monitor'?'win':'ios',lk=$('#lock');lk.dataset.os=os;const showLock=S.lock&&d.f!=='watch';lk.hidden=!showLock;
+ const tab=d.f==='tablet'||(S.land&&os==='ios');const v=os==='mac'?[.04,.016,.09]:tab?[.1,.026,.12]:[.29,.05,.25];frameEl.style.setProperty('--lt',v[0]);frameEl.style.setProperty('--ld',v[1]);frameEl.style.setProperty('--lc',v[2]);$('#lock .sb').hidden=d.f==='home'||tab||os!=='ios';
  $('#dims').textContent=`${dw} × ${dh}`;
  dirty.light=dirty.base=true;schedule();
 }
@@ -580,6 +596,7 @@ $('#dl').onclick=async()=>{
   const blob=await new Promise(r=>c.toBlob(r,'image/png')),name=`cutting-mat-${DEV().n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')}-${dw}x${dh}.png`;
   let done=false;if(dl){try{await dl.save({filename:name,data:blob});done=true}catch(e){if(e&&e.code==='declined')done=true}}
   if(!done&&!window.claude){const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);done=true}
+  free(b,c,Lt&&Lt.shade,Lt&&Lt.glow);
   if(!done){$('#mimg').src=URL.createObjectURL(blob);$('#modal').hidden=false}
  }catch(e){console.error(e)}
  btn.disabled=false;btn.textContent='Download PNG'};
@@ -588,6 +605,7 @@ $('#mclose').onclick=()=>{$('#modal').hidden=true;URL.revokeObjectURL($('#mimg')
 /* ---------- examples ---------- */
 const sk=(key,x,y,size,rot,o={})=>({key,x,y,size,rot,elev:.4,border:'holo',finish:'shimmer',...o});
 const EXAMPLES=[
+ {n:'North London Forever',d:'Red and white mat, bold serif caps, sunlight from the left',mat:{surface:'#db0007',line:'#ffffff',cols:7,sub:2,majorOp:.85},text:{content:'NORTH LONDON\nFOREVER',font:'Playfair Display',weight:900,size:120,spacing:2,lineH:1.05,y:.5,matchLine:true},light:{type:'blinds',dir:180,bandAngle:-24,intensity:.65},st:[sk('heart',.73,.74,.24,10,{border:'white',finish:'none',peel:true,peelAng:140,peelAmt:.15}),sk('sparkle',.24,.36,.18,-8,{finish:'full'})]},
  {n:'Cherry blinds',d:'Red mat, window-blind light, peeling stickers',mat:{surface:'#d8312f',line:'#ffe2dc'},text:{content:''},light:{type:'blinds',dir:225},st:[sk('bolt',.34,.36,.3,-14,{border:'white',finish:'none'}),sk('dizzy',.72,.67,.27,8,{peel:true,peelAng:150,peelAmt:.16})]},
  {n:'Workshop green',d:'Classic mat with rulers, padding and window panes',mat:{surface:'#2f6b4f',line:'#e6f0b8',pad:56,numbers:true,ticks:true,angles:true,cols:8,sub:4},text:{content:'make\nthings',font:'Instrument Serif',size:200,italic:true,y:.55},light:{type:'panes',dir:315,bands:2,bandAngle:-12},st:[sk('check',.74,.8,.22,10,{border:'white',finish:'none'})]},
  {n:'Midnight blueprint',d:'Dark mat, angle and radius guides, front spotlight',mat:{surface:'#17181d',line:'#d7dbe5',angles:true,radii:true,cols:9,sub:2},text:{content:'focus',font:'Space Grotesk',weight:700,size:150,spacing:4,y:.52},light:{type:'spot',front:true,intensity:.7},st:[sk('sparkle',.3,.34,.24,0,{finish:'full'}),sk('planet',.72,.7,.32,12,{peel:true,peelAng:210,peelAmt:.15})]},
