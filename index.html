@@ -95,17 +95,19 @@ button,input,select{font:inherit;color:inherit}
 .fpbtn svg{color:var(--mut);flex:none}
 .fpbtn[aria-expanded=true]{border-color:var(--mut)}
 .fppop{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);background:var(--side);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);overflow:hidden;transform-origin:top center;animation:fpIn 150ms var(--ease-out)}
+@keyframes fpUp{from{opacity:0;transform:translateY(24px)}}
 @keyframes fpIn{from{opacity:0;transform:scale(.97) translateY(-4px)}}
 .fpsearch{display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid var(--line);color:var(--mut)}
 .fpsearch input{flex:1;height:40px;border:0;background:none;outline:none;font-size:16px;color:var(--ink)}
 .fplist{max-height:330px;overflow-y:auto;padding:4px;overscroll-behavior:contain}
+.fpx{display:none;width:40px;height:40px;place-items:center;border:0;background:none;color:var(--mut);border-radius:8px;cursor:pointer;flex:none}
 .fpg{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:10px 10px 4px}
 .fpi{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;min-height:40px;border-radius:7px;cursor:pointer;color:var(--ink)}
 .fpi span{font-size:20px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fpi.hi{background:var(--btn)}
 .fpi svg{flex:none;color:var(--ink)}
 .fpe{padding:16px 10px;color:var(--mut);font-size:12px}
-@media (prefers-reduced-motion:reduce){.fppop{animation-name:fadeOnly}}
+@media (prefers-reduced-motion:reduce){.fppop{animation-name:fadeOnly}.side{transition:none!important}}
 .exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ex{display:grid;gap:7px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card);cursor:pointer;text-align:left}
 .ex:hover{border-color:var(--mut)}
@@ -231,6 +233,7 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
 }
 [hidden]{display:none!important}
 :focus-visible{outline:1.5px solid var(--ink);outline-offset:2px}
+.grab{display:none}
 @media(max-width:900px){
  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:auto}
  .stage{order:-1;height:60dvh;position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
@@ -239,11 +242,54 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
  .foot{position:sticky;bottom:0}
  .hint{display:none}
 }
+@media(max-width:600px){
+ .app{display:block;height:100dvh;overflow:hidden}
+ .stage{position:fixed;left:0;right:0;top:0;bottom:var(--stb,50dvh);height:auto;min-height:0;order:0;border-bottom:0;z-index:1}
+ .side{position:fixed;left:0;right:0;bottom:0;height:var(--vis,50dvh);z-index:10;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.35);transition:height 300ms var(--ease-out);overflow:hidden}
+ .side.drag{transition:none}
+ .grab{display:grid;place-items:center;flex:none;width:100%;height:30px;padding:0;border:0;background:none;cursor:grab;touch-action:none;color:var(--mut)}
+ .grab i{width:40px;height:5px;border-radius:5px;background:currentColor;opacity:.55}
+ .scroll{overflow-y:auto;overscroll-behavior:contain;padding:0 14px 16px}
+ .top{padding:14px 0 12px}
+ .top p{max-width:none}
+ .credit{display:none}
+ .foot{position:static;flex:none;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+ .rng{grid-template-columns:96px minmax(0,1fr) 36px;gap:8px;min-height:44px}
+ .row{min-height:44px}
+ input[type=range]{height:32px}
+ input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9.5px}
+ input[type=range]::-moz-range-thumb{width:22px;height:22px}
+ .sw{width:42px;height:24px}
+ .sw::after{width:18px;height:18px}
+ .sw:checked::after{transform:translateX(18px)}
+ select,.txt,input[type=number]{height:44px;font-size:16px}
+ textarea.txt{height:auto;min-height:84px}
+ .btn{height:44px}
+ .chip{padding:8px 10px}
+ .pad{grid-template-columns:repeat(3,40px)}
+ .pad button{width:40px;height:40px}
+ .lib{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ input[type=color]{width:40px;height:32px}
+ .icon{width:40px;height:40px}
+ .tabs button{height:40px}
+ .fpbtn{height:44px}
+ .fppop{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;border:0;border-radius:0;box-shadow:none;animation:fpUp 220ms var(--ease-out)}
+ .fpsearch{height:56px;padding:0 6px 0 14px;flex:none}
+ .fpsearch input{height:56px}
+ .fpx{display:grid}
+ .fplist{max-height:none;flex:1;min-height:0;padding:6px 8px calc(16px + env(safe-area-inset-bottom))}
+ .fpi{min-height:54px}
+ .fpi span{font-size:24px}
+ .fpg{padding:14px 10px 6px}
+ .stbar button{height:36px}
+ .modal{padding:12px}
+}
 </style>
 </head>
 <body>
 <div class="app">
- <aside class="side">
+ <aside class="side" id="side">
+  <button class="grab" id="grab" type="button" aria-label="Controls panel. Swipe up or down to resize" aria-expanded="true"><i></i></button>
   <div class="scroll">
    <div class="top">
     <div><h1>Mat Studio</h1><p>Cutting-mat wallpapers for any screen. Based on <a href="https://cutting-mat-generator.vercel.app/" style="color:inherit">Cutting mat bg generator</a> by <a href="https://twitter.com/marijanapav" style="color:inherit">@marijanapav</a>.</p></div>
@@ -285,6 +331,8 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
     <h2>Grid</h2>
     <p>Cells, padding and measurement guides.</p>
     <hr>
+    <label class="row"><span class="lbl">Show grid</span><input type="checkbox" class="sw" data-k="mat.grid"></label>
+    <div id="gridOpts">
     <label class="rng"><span class="lbl">Cells across</span><input type="range" data-k="mat.cols" min="3" max="24" step="1"><output></output></label>
     <label class="rng"><span class="lbl">Subdivisions</span><input type="range" data-k="mat.sub" min="1" max="10" step="1"><output></output></label>
     <label class="rng"><span class="lbl">Padding</span><input type="range" data-k="mat.pad" min="0" max="220" step="2"><output></output></label>
@@ -294,6 +342,7 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
     <label class="row"><span class="lbl">Radius guides</span><input type="checkbox" class="sw" data-k="mat.radii"></label>
     <label class="row"><span class="lbl">Angle guides</span><input type="checkbox" class="sw" data-k="mat.angles"></label>
     <label class="row"><span class="lbl">Sparkles</span><input type="checkbox" class="sw" data-k="mat.glints"></label>
+    </div>
    </section>
 
    <section class="sec">
@@ -306,7 +355,7 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
      <div class="fp" id="fp">
       <button type="button" class="fpbtn" id="fpbtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="fontLbl fpcur"><span id="fpcur">Inter</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
       <div class="fppop" id="fppop" hidden>
-       <div class="fpsearch"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/><path d="M9.2 9.2L12.5 12.5"/></svg><input id="fpq" placeholder="Search fonts" aria-label="Search fonts" aria-controls="fplist" autocomplete="off" spellcheck="false"></div>
+       <div class="fpsearch"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/><path d="M9.2 9.2L12.5 12.5"/></svg><input id="fpq" placeholder="Search fonts" aria-label="Search fonts" aria-controls="fplist" autocomplete="off" spellcheck="false"><button type="button" class="fpx" id="fpx" aria-label="Close font list"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>
        <div class="fplist" id="fplist" role="listbox" aria-label="Fonts"></div>
       </div>
      </div></div>
@@ -422,7 +471,7 @@ const LABEL_FONTS=['Space Grotesk','Inter','JetBrains Mono','Archivo Black','Beb
 const MATS=[['Classic','#2f6b4f','#e6f0b8'],['Cherry','#d8312f','#ffe2dc'],['Garden','#3c8b3a','#e6ffdc'],['Cobalt','#2456d4','#e1eaff'],['Midnight','#17181d','#d7dbe5'],['Teal','#0e8a84','#dcfffb'],['Bubblegum','#ee7fb1','#fff0f6'],['Tangerine','#f06a1c','#fff0e2'],['Lilac','#8e79e5','#f3efff'],['Sand','#e6d9bf','#6c5a3c'],['Graphite','#4a4d53','#e9ebef']];
 
 const DEF={dev:'ip16p',land:false,cw:1080,ch:1920,lock:true,
- mat:{surface:'#d8312f',line:'#ffe2dc',pad:0,padTop:0,padTint:0.12,border:true,cols:7,sub:2,lineW:2.2,majorOp:0.82,minorOp:0.32,glints:true,ticks:false,numbers:false,angles:false,radii:false,diag:false,glintSize:1,labelFont:'Space Grotesk',noise:0.45,sheen:0.5},
+ mat:{grid:true,surface:'#d8312f',line:'#ffe2dc',pad:0,padTop:0,padTint:0.12,border:true,cols:7,sub:2,lineW:2.2,majorOp:0.82,minorOp:0.32,glints:true,ticks:false,numbers:false,angles:false,radii:false,diag:false,glintSize:1,labelFont:'Space Grotesk',noise:0.45,sheen:0.5},
  text:{content:'keep making',font:'Instrument Serif',weight:400,italic:false,upper:false,size:170,spacing:0,lineH:1,y:0.53,opacity:0.95,matchLine:true,color:'#ffffff',knock:true,knockPad:26,feather:34},
  light:{type:'blinds',dir:225,front:false,intensity:0.62,shadow:0.42,soft:95,falloff:0.3,warmth:0.2,bands:4,bandW:0.5,bandAngle:-32,vignette:0.22,seed:3}};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -509,6 +558,7 @@ let noiseT=null;
 function noiseTile(){if(noiseT)return noiseT;noiseT=mk(160,160);const x=noiseT.getContext('2d'),d=x.createImageData(160,160),r=rng(9);for(let i=0;i<d.data.length;i+=4){const v=90+r()*76|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);return noiseT}
 function glint(c,x,y,L,b,u){const g=c.createRadialGradient(x,y,0,x,y,L);g.addColorStop(0,`rgba(255,255,255,${.6*b})`);g.addColorStop(.35,`rgba(255,250,240,${.18*b})`);g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(x-L,y-L,2*L,2*L);c.lineWidth=Math.max(1,1.7*u);for(const[dx,dy]of[[1,0],[0,1]]){const lg=c.createLinearGradient(x-dx*L*1.5,y-dy*L*1.5,x+dx*L*1.5,y+dy*L*1.5);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,`rgba(255,255,255,${b})`);lg.addColorStop(1,'rgba(255,255,255,0)');c.strokeStyle=lg;c.beginPath();c.moveTo(x-dx*L*1.5,y-dy*L*1.5);c.lineTo(x+dx*L*1.5,y+dy*L*1.5);c.stroke()}}
 function drawGrid(c,G,Lt){
+ if(S.mat.grid===false)return;
  const M=S.mat,u=G.u,col=M.line,X=G.x0+G.ox,Y=G.y0+G.oy;
  c.save();c.beginPath();c.rect(G.x0,G.y0,G.iw,G.ih);c.clip();c.strokeStyle=col;
  if(M.sub>1){const st=G.cell/M.sub;c.globalAlpha=M.minorOp;c.lineWidth=M.lineW*u*.5;c.beginPath();for(let x=X-Math.floor(G.ox/st)*st;x<=G.x0+G.iw+.01;x+=st){c.moveTo(x,G.y0);c.lineTo(x,G.y0+G.ih)}for(let y=Y-Math.floor(G.oy/st)*st;y<=G.y0+G.ih+.01;y+=st){c.moveTo(G.x0,y);c.lineTo(G.x0+G.iw,y)}c.stroke()}
@@ -680,8 +730,12 @@ $('#stageIn').addEventListener('drop',e=>{e.preventDefault();addFiles(e.dataTran
 
 /* ---------- fonts ---------- */
 const fontLinks={};
-function loadFont(f,w){if(!fontLinks[f]){const ws=FONTS[f]||[400],l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${f.replace(/ /g,'+')}${ws.length>1||ws[0]!==400?':wght@'+ws.join(';'):''}&display=swap`;l.onload=()=>loadFont(f,w);document.head.appendChild(l);fontLinks[f]=l}
- if(document.fonts&&document.fonts.load)document.fonts.load(`${w||400} 40px "${f}"`).then(()=>{dirty.base=true;schedule()}).catch(()=>{})}
+function loadFont(f,w){if(!fontLinks[f]){const ws=FONTS[f]||[400],l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='anonymous';l.href=`https://fonts.googleapis.com/css2?family=${f.replace(/ /g,'+')}${ws.length>1||ws[0]!==400?':wght@'+ws.join(';'):''}&display=swap`;l.onload=()=>loadFont(f,w);document.head.appendChild(l);fontLinks[f]=l}
+ if(document.fonts&&document.fonts.load){const smp=(S&&S.text&&f===S.text.font&&S.text.content.trim())||'Aa',redraw=()=>{dirty.base=true;schedule()};
+  document.fonts.load(`${w||400} 40px "${f}"`,smp).then(redraw).catch(()=>{});
+  /* Firefox can resolve load() before the font file is usable, so redraw once more shortly after */
+  setTimeout(redraw,700)}}
+if(document.fonts){document.fonts.addEventListener('loadingdone',()=>{dirty.base=true;schedule()});document.fonts.ready.then(()=>{dirty.base=true;schedule()})}
 setTimeout(()=>new Set(EXAMPLES.map(e=>e.text&&e.text.font).filter(Boolean)).forEach(f=>loadFont(f)),0);
 $('#font').innerHTML=Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('');
 const boldW=f=>{const ws=FONTS[f]||[400];return ws.includes(700)?700:Math.max(...ws)>400?Math.max(...ws):700};
@@ -698,10 +752,11 @@ function fpRender(){const q=$('#fpq').value.trim().toLowerCase(),all=Object.keys
  $('#fplist').innerHTML=h||'<div class="fpe">No fonts match</div>';fpHi=clamp(fpHi,0,Math.max(0,fpItems.length-1));fpMark(true)}
 function fpMark(scroll){$$('#fplist .fpi').forEach(el=>el.classList.toggle('hi',+el.dataset.i===fpHi));const el=$('#fpo'+fpHi);if(el&&scroll)el.scrollIntoView({block:'nearest'});$('#fpq').setAttribute('aria-activedescendant',el?el.id:'')}
 function fpPreview(f){if(!f||S.text.font===f)return;S.text.font=f;loadFont(f,S.text.weight);dirty.base=true;schedule()}
-function fpShow(){if(fpOpen)return;Object.keys(FONTS).forEach(f=>loadFont(f));fpOpen=true;fpOrig=S.text.font;$('#fppop').hidden=false;$('#fpbtn').setAttribute('aria-expanded','true');$('#fpq').value='';fpHi=0;fpRender();fpHi=Math.max(0,fpItems.indexOf(fpOrig));fpMark(true);$('#fpq').focus()}
+function fpShow(){if(fpOpen)return;Object.keys(FONTS).forEach(f=>loadFont(f));fpOpen=true;fpOrig=S.text.font;$('#fppop').hidden=false;$('#fpbtn').setAttribute('aria-expanded','true');$('#fpq').value='';fpHi=0;fpRender();fpHi=Math.max(0,fpItems.indexOf(fpOrig));fpMark(true);if(!matchMedia('(max-width:600px)').matches)$('#fpq').focus()}
 function fpHide(pick){if(!fpOpen)return;fpOpen=false;$('#fppop').hidden=true;$('#fpbtn').setAttribute('aria-expanded','false');
  if(pick){S.text.font=fpOrig;const sel=$('#font');sel.value=pick;sel.dispatchEvent(new Event('input'))}else fpPreview(fpOrig);fpOrig=null;fpLabel()}
 $('#fpbtn').addEventListener('click',()=>fpOpen?fpHide():fpShow());
+$('#fpx').addEventListener('click',()=>{fpHide();$('#fpbtn').focus()});
 $('#fpq').addEventListener('input',()=>{fpHi=0;fpRender();fpPreview(fpItems[0])});
 $('#fpq').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!fpItems.length)return;fpHi=(fpHi+(e.key==='ArrowDown'?1:-1)+fpItems.length)%fpItems.length;fpMark(true);fpPreview(fpItems[fpHi])}else if(e.key==='Enter'){e.preventDefault();if(fpItems[fpHi]){fpHide(fpItems[fpHi]);$('#fpbtn').focus()}}else if(e.key==='Escape'){e.preventDefault();fpHide();$('#fpbtn').focus()}else if(e.key==='Tab')fpHide()});
 $('#fplist').addEventListener('pointermove',e=>{const it=e.target.closest('.fpi');if(!it)return;const i=+it.dataset.i;if(i!==fpHi){fpHi=i;fpMark(false);fpPreview(fpItems[i])}});
@@ -714,7 +769,7 @@ const getP=p=>p.split('.').reduce((o,k)=>o[k],S);
 const setP=(p,v)=>{const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v};
 function outp(el){const o=el.parentElement.querySelector('output');if(!o)return;const v=+el.value,st=+el.step||1;o.textContent=st<1?v.toFixed(2):v}
 let customOpen=false;
-function vis(){fpLabel();$('#customWH').hidden=S.dev!=='custom';$('#textCol').hidden=S.text.matchLine;$('#lightOpts').hidden=S.light.type==='off';$$('[data-lt]').forEach(el=>el.hidden=!el.dataset.lt.split(' ').includes(S.light.type));
+function vis(){fpLabel();$('#customWH').hidden=S.dev!=='custom';$('#textCol').hidden=S.text.matchLine;$('#lightOpts').hidden=S.light.type==='off';$('#gridOpts').hidden=S.mat.grid===false;$$('[data-lt]').forEach(el=>el.hidden=!el.dataset.lt.split(' ').includes(S.light.type));
  const preset=MATS.some(m=>m[1]===S.mat.surface&&m[2]===S.mat.line);$('#customCol').hidden=!(customOpen||!preset);
  $$('#swatches .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c?(customOpen||!preset):(!customOpen&&b.dataset.s===S.mat.surface&&b.dataset.l===S.mat.line)));
  $$('#dirpad button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==='front'?S.light.front:(!S.light.front&&+b.dataset.d===S.light.dir)))}
@@ -742,7 +797,7 @@ $('#theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':
 let dl=null;try{if(window.claude&&claude.use)claude.use('downloads').then(n=>{dl=n}).catch(()=>{})}catch(e){}
 $('#dl').onclick=async()=>{
  const btn=$('#dl'),[dw,dh]=dims();btn.disabled=true;btn.textContent='Rendering…';
- try{try{await document.fonts.load(`${S.text.weight} 40px "${S.text.font}"`)}catch(e){}
+ try{try{await document.fonts.load(`${S.text.weight} 40px "${S.text.font}"`,S.text.content||"Aa")}catch(e){}
   const Lt=buildLight(dw,dh),b=buildBase(dw,dh,1,Lt),c=mk(dw,dh),x=c.getContext('2d');x.drawImage(b,0,0);drawStickers(x,1);applyLight(x,dw,dh,Lt);
   const blob=await new Promise(r=>c.toBlob(r,'image/png')),name=`cutting-mat-${DEV().n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')}-${dw}x${dh}.png`;
   let done=false;if(dl){try{await dl.save({filename:name,data:blob});done=true}catch(e){if(e&&e.code==='declined')done=true}}
@@ -816,7 +871,7 @@ const EXAMPLES=[
  {n:'Teal studio',c:'Classic',d:'Teal mat, 45° lines, sunny blinds from the right',mat:{surface:'#0e8a84',line:'#dcfffb',diag:true,cols:7},text:{content:'stay curious',font:'Syne',weight:700,size:110,y:.5},light:{type:'blinds',dir:0,bandAngle:30},st:[sk('eye',.3,.3,.28,-8,{border:'white',finish:'none'}),sk('gummy',.7,.74,.3,14,{border:'none',finish:'none',elev:.85})]}
 ];
 function exState(ex){const o=clone(DEF);o.dev=S.dev;o.land=S.land;o.cw=S.cw;o.ch=S.ch;o.lock=S.lock;Object.assign(o.mat,ex.mat);Object.assign(o.text,ex.text);Object.assign(o.light,ex.light);if(ex.mat.majorOp&&ex.mat.minorOp===undefined)o.mat.minorOp=ex.mat.majorOp*.4;return o}
-function useExample(i){const snap=mk(cv.width,cv.height);snap.getContext('2d').drawImage(cv,0,0);snap.className='xfade';frameEl.insertBefore(snap,cv.nextSibling);requestAnimationFrame(()=>requestAnimationFrame(()=>{snap.classList.add('go');setTimeout(()=>snap.remove(),400)}));const ex=EXAMPLES[i];S=exState(ex);stickers=ex.st.map(o=>newSticker(o));selId=null;customOpen=false;syncInputs();syncSel();loadFont(S.text.font,S.text.weight);showView('editor');fit();save()}
+function useExample(i){document.dispatchEvent(new Event('sheet-mid'));const snap=mk(cv.width,cv.height);snap.getContext('2d').drawImage(cv,0,0);snap.className='xfade';frameEl.insertBefore(snap,cv.nextSibling);requestAnimationFrame(()=>requestAnimationFrame(()=>{snap.classList.add('go');setTimeout(()=>snap.remove(),400)}));const ex=EXAMPLES[i];S=exState(ex);stickers=ex.st.map(o=>newSticker(o));selId=null;customOpen=false;syncInputs();syncSel();loadFont(S.text.font,S.text.weight);showView('editor');fit();save()}
 const thumbCache=new Map();let thumbQ=[],thumbRaf=0;
 const tKey=c=>c.dataset.exi+'|'+c.width+'x'+c.height;
 function paintThumb(cvs){const c=thumbCache.get(tKey(cvs));if(!c)return false;const x=cvs.getContext('2d');x.clearRect(0,0,cvs.width,cvs.height);x.drawImage(c,0,0);return true}
@@ -860,6 +915,24 @@ if(!restore())defaultStickers();
 syncInputs();syncSel();loadFont(S.text.font,S.text.weight);fit();
 setTimeout(warmThumbs,700);
 
+/* ---------- mobile bottom sheet ---------- */
+{const mq=matchMedia('(max-width:600px)'),side=$('#side'),app=$('.app'),grab=$('#grab'),foot=$('.foot');
+let st='mid',vis=0,d=null;
+const snaps=()=>({peek:grab.offsetHeight+foot.offsetHeight,mid:Math.round(innerHeight*.5),full:Math.round(innerHeight*.92)});
+const paint=()=>{side.style.setProperty('--vis',vis+'px')};
+function go(n){if(!mq.matches)return;const sn=snaps();st=n;vis=sn[n];paint();app.style.setProperty('--stb',(n==='peek'?sn.peek:sn.mid)+'px');grab.setAttribute('aria-expanded',n!=='peek')}
+function reset(){if(mq.matches)go(st);else{side.style.removeProperty('--vis');app.style.removeProperty('--stb')}}
+grab.addEventListener('pointerdown',e=>{if(!mq.matches)return;grab.setPointerCapture(e.pointerId);d={y0:e.clientY,v0:vis,y:e.clientY,t:performance.now(),vy:0,moved:false};side.classList.add('drag')});
+grab.addEventListener('pointermove',e=>{if(!d)return;const sn=snaps(),now=performance.now(),dt=Math.max(1,now-d.t);d.vy=(d.y-e.clientY)/dt;d.y=e.clientY;d.t=now;if(Math.abs(e.clientY-d.y0)>6)d.moved=true;vis=clamp(d.v0+(d.y0-e.clientY),sn.peek,sn.full);paint()});
+const end=()=>{if(!d)return;side.classList.remove('drag');const sn=snaps();let n;
+ if(!d.moved)n=st==='peek'?'mid':st==='mid'?'full':'mid';
+ else{const proj=vis+d.vy*220;n=Object.keys(sn).reduce((a,b)=>Math.abs(sn[b]-proj)<Math.abs(sn[a]-proj)?b:a)}
+ d=null;go(n)};
+grab.addEventListener('pointerup',end);grab.addEventListener('pointercancel',end);
+grab.addEventListener('keydown',e=>{if(e.key==='ArrowUp')go(st==='peek'?'mid':'full');else if(e.key==='ArrowDown')go(st==='full'?'mid':'peek')});
+document.addEventListener('sheet-mid',()=>{if(st==='full')go('mid')});
+mq.addEventListener('change',reset);addEventListener('resize',reset);
+go('mid')}
 }
 </script>
 </body>
