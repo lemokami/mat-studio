@@ -413,7 +413,8 @@ const DEVICES=[
  ['Other','watch','Apple Watch 46mm',416,496,'watch'],['Other','custom','Custom size',1080,1920,'monitor']
 ].map(([g,id,n,w,h,f])=>({g,id,n,w,h,f}));
 const FR={island:{r:.135,bz:.035},notch:{r:.12,bz:.035},home:{r:.05,bz:.04},punch:{r:.1,bz:.03},tablet:{r:.05,bz:.035},laptop:{r:.012,bz:.016},monitor:{r:.006,bz:.012},watch:{r:.24,bz:.06}};
-const FONTS={'Instrument Serif':[400],'Inter':[400,600,800],'Space Grotesk':[400,700],'Archivo Black':[400],'Bebas Neue':[400],'Anton':[400],'DM Serif Display':[400],'Playfair Display':[400,700,900],'Fraunces':[400,700,900],'Syne':[400,700,800],'Unbounded':[400,700,900],'Rubik Mono One':[400],'Righteous':[400],'Shrikhand':[400],'Lobster':[400],'Pacifico':[400],'Caveat':[400,700],'Permanent Marker':[400],'Monoton':[400],'Press Start 2P':[400],'JetBrains Mono':[400,700]};
+const FONTS={'Instrument Serif':[400],'Inter':[400,600,800],'Space Grotesk':[400,700],'Archivo Black':[400],'Bebas Neue':[400],'Anton':[400],'DM Serif Display':[400],'Playfair Display':[400,700,900],'Fraunces':[400,700,900],'Syne':[400,700,800],'Unbounded':[400,700,900],'Rubik Mono One':[400],'Righteous':[400],'Shrikhand':[400],'Lobster':[400],'Pacifico':[400],'Caveat':[400,700],'Permanent Marker':[400],'Monoton':[400],'Press Start 2P':[400],'JetBrains Mono':[400,700],
+ 'Bungee':[400],'Bangers':[400],'Luckiest Guy':[400],'Lilita One':[400],'Titan One':[400],'Chewy':[400],'Fredoka':[400,600,700],'Baloo 2':[400,700,800],'Sniglet':[400,800],'Modak':[400],'Rubik Bubbles':[400],'Bagel Fat One':[400],'Rubik Wet Paint':[400],'Rubik Glitch':[400],'Dela Gothic One':[400],'Abril Fatface':[400],'Rampart One':[400],'Amatic SC':[400,700],'Indie Flower':[400],'Gochi Hand':[400],'Silkscreen':[400,700],'VT323':[400],'Major Mono Display':[400]};
 const LABEL_FONTS=['Space Grotesk','Inter','JetBrains Mono','Archivo Black','Bebas Neue'];
 const MATS=[['Classic','#2f6b4f','#e6f0b8'],['Cherry','#d8312f','#ffe2dc'],['Garden','#3c8b3a','#e6ffdc'],['Cobalt','#2456d4','#e1eaff'],['Midnight','#17181d','#d7dbe5'],['Teal','#0e8a84','#dcfffb'],['Bubblegum','#ee7fb1','#fff0f6'],['Tangerine','#f06a1c','#fff0e2'],['Lilac','#8e79e5','#f3efff'],['Sand','#e6d9bf','#6c5a3c'],['Graphite','#4a4d53','#e9ebef']];
 
@@ -678,14 +679,14 @@ $('#stageIn').addEventListener('drop',e=>{e.preventDefault();addFiles(e.dataTran
 const fontLinks={};
 function loadFont(f,w){if(!fontLinks[f]){const ws=FONTS[f]||[400],l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${f.replace(/ /g,'+')}${ws.length>1||ws[0]!==400?':wght@'+ws.join(';'):''}&display=swap`;l.onload=()=>loadFont(f,w);document.head.appendChild(l);fontLinks[f]=l}
  if(document.fonts&&document.fonts.load)document.fonts.load(`${w||400} 40px "${f}"`).then(()=>{dirty.base=true;schedule()}).catch(()=>{})}
-Object.keys(FONTS).forEach(f=>loadFont(f));
+setTimeout(()=>new Set(EXAMPLES.map(e=>e.text&&e.text.font).filter(Boolean)).forEach(f=>loadFont(f)),0);
 $('#font').innerHTML=Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('');
 const boldW=f=>{const ws=FONTS[f]||[400];return ws.includes(700)?700:Math.max(...ws)>400?Math.max(...ws):700};
 $('#bold').addEventListener('input',e=>{S.text.weight=e.target.checked?boldW(S.text.font):400;loadFont(S.text.font,S.text.weight);dirty.base=true;schedule();save()});
 
 /* ---------- font picker (Figma-style: names in their own typeface, grouped, searchable, live preview) ---------- */
-const FCAT={'Inter':'Sans serif','Space Grotesk':'Sans serif','Syne':'Sans serif','Unbounded':'Sans serif','Archivo Black':'Sans serif','Instrument Serif':'Serif','DM Serif Display':'Serif','Playfair Display':'Serif','Fraunces':'Serif','Anton':'Display','Bebas Neue':'Display','Rubik Mono One':'Display','Righteous':'Display','Shrikhand':'Display','Monoton':'Display','Press Start 2P':'Display','Lobster':'Script','Pacifico':'Script','Caveat':'Script','Permanent Marker':'Script','JetBrains Mono':'Monospace'};
-const FGROUPS=['Sans serif','Serif','Display','Script','Monospace'];
+const FCAT={'Inter':'Sans serif','Space Grotesk':'Sans serif','Syne':'Sans serif','Unbounded':'Sans serif','Archivo Black':'Sans serif','Instrument Serif':'Serif','DM Serif Display':'Serif','Playfair Display':'Serif','Fraunces':'Serif','Anton':'Display','Bebas Neue':'Display','Rubik Mono One':'Display','Righteous':'Display','Shrikhand':'Display','Monoton':'Retro','Press Start 2P':'Retro','Lobster':'Script','Pacifico':'Script','Caveat':'Script','Permanent Marker':'Script','JetBrains Mono':'Monospace','Bungee':'Display','Dela Gothic One':'Display','Abril Fatface':'Serif','Rampart One':'Display','Bangers':'Fun','Luckiest Guy':'Fun','Lilita One':'Fun','Titan One':'Fun','Chewy':'Fun','Fredoka':'Fun','Baloo 2':'Fun','Sniglet':'Fun','Modak':'Fun','Rubik Bubbles':'Fun','Bagel Fat One':'Fun','Rubik Wet Paint':'Fun','Rubik Glitch':'Fun','Amatic SC':'Script','Indie Flower':'Script','Gochi Hand':'Script','Silkscreen':'Retro','VT323':'Retro','Major Mono Display':'Retro'};
+const FGROUPS=['Fun','Display','Sans serif','Serif','Script','Retro','Monospace'];
 let fpOpen=false,fpHi=0,fpItems=[],fpOrig=null;
 const CHECK='<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5l2.6 2.5L11 4.5"/></svg>';
 function fpLabel(){const f=S.text.font;$('#fpcur').textContent=f;$('#fpcur').style.fontFamily=`'${f}',sans-serif`}
@@ -694,7 +695,7 @@ function fpRender(){const q=$('#fpq').value.trim().toLowerCase(),all=Object.keys
  $('#fplist').innerHTML=h||'<div class="fpe">No fonts match</div>';fpHi=clamp(fpHi,0,Math.max(0,fpItems.length-1));fpMark(true)}
 function fpMark(scroll){$$('#fplist .fpi').forEach(el=>el.classList.toggle('hi',+el.dataset.i===fpHi));const el=$('#fpo'+fpHi);if(el&&scroll)el.scrollIntoView({block:'nearest'});$('#fpq').setAttribute('aria-activedescendant',el?el.id:'')}
 function fpPreview(f){if(!f||S.text.font===f)return;S.text.font=f;loadFont(f,S.text.weight);dirty.base=true;schedule()}
-function fpShow(){if(fpOpen)return;fpOpen=true;fpOrig=S.text.font;$('#fppop').hidden=false;$('#fpbtn').setAttribute('aria-expanded','true');$('#fpq').value='';fpHi=0;fpRender();fpHi=Math.max(0,fpItems.indexOf(fpOrig));fpMark(true);$('#fpq').focus()}
+function fpShow(){if(fpOpen)return;Object.keys(FONTS).forEach(f=>loadFont(f));fpOpen=true;fpOrig=S.text.font;$('#fppop').hidden=false;$('#fpbtn').setAttribute('aria-expanded','true');$('#fpq').value='';fpHi=0;fpRender();fpHi=Math.max(0,fpItems.indexOf(fpOrig));fpMark(true);$('#fpq').focus()}
 function fpHide(pick){if(!fpOpen)return;fpOpen=false;$('#fppop').hidden=true;$('#fpbtn').setAttribute('aria-expanded','false');
  if(pick){S.text.font=fpOrig;const sel=$('#font');sel.value=pick;sel.dispatchEvent(new Event('input'))}else fpPreview(fpOrig);fpOrig=null;fpLabel()}
 $('#fpbtn').addEventListener('click',()=>fpOpen?fpHide():fpShow());
@@ -816,7 +817,7 @@ function useExample(i){const snap=mk(cv.width,cv.height);snap.getContext('2d').d
 const thumbCache=new Map();let thumbQ=[],thumbRaf=0;
 const tKey=c=>c.dataset.exi+'|'+c.width+'x'+c.height;
 function paintThumb(cvs){const c=thumbCache.get(tKey(cvs));if(!c)return false;const x=cvs.getContext('2d');x.clearRect(0,0,cvs.width,cvs.height);x.drawImage(c,0,0);return true}
-function renderThumb(cvs){const keepS=S,keepSt=stickers,ex=EXAMPLES[+cvs.dataset.exi];S=exState(ex);ex._st=ex._st||ex.st.map(o=>{const n=newSticker(o);n._small=true;return n});stickers=ex._st;
+function renderThumb(cvs){const keepS=S,keepSt=stickers,ex=EXAMPLES[+cvs.dataset.exi];if(ex.text&&ex.text.font)loadFont(ex.text.font,ex.text.weight);S=exState(ex);ex._st=ex._st||ex.st.map(o=>{const n=newSticker(o);n._small=true;return n});stickers=ex._st;
  try{const[dw,dh]=dims(),W=cvs.width,H=cvs.height,k=W/dw,Lt=buildLight(W,H),b=buildBase(W,H,k,Lt),out=mk(W,H),x=out.getContext('2d');x.drawImage(b,0,0);x.save();x.scale(k,k);drawStickers(x,k);x.restore();applyLight(x,W,H,Lt);free(b,Lt&&Lt.shade,Lt&&Lt.glow);thumbCache.set(tKey(cvs),out);paintThumb(cvs);const tf=ex.text&&ex.text.content?(ex.text.font||DEF.text.font):null;if(!tf||document.fonts.check(`20px "${tf}"`))out.toBlob(bl=>bl&&idb.set(idbKey(cvs),bl),'image/webp',.85)}catch(e){console.error(e)}
  S=keepS;stickers=keepSt}
 function pumpThumbs(){if(thumbRaf)return;thumbRaf=requestAnimationFrame(()=>{thumbRaf=0;const t0=performance.now();while(thumbQ.length&&performance.now()-t0<14)renderThumb(thumbQ.shift());if(thumbQ.length)pumpThumbs()})}
