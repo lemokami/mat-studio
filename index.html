@@ -393,7 +393,7 @@ Object.assign(LIB,{"football": "<defs><clipPath id=\"c\"><circle cx=\"100\" cy=\
 const LIBDEF={dizzy:{border:'holo',finish:'shimmer'},gummy:{border:'none',finish:'none',elev:0.85},sparkle:{border:'holo',finish:'full'}};
 const svgURL=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="720" height="720">${s}</svg>`);
 const imgCache={};
-function libImg(key){if(imgCache[key])return imgCache[key];const im=new Image();im.onload=()=>{frame();if(typeof thumbsSoon==='function')thumbsSoon()};im.src=svgURL(LIB[key]);return imgCache[key]=im}
+function libImg(key){if(imgCache[key])return imgCache[key];const im=new Image();im.onload=()=>{frame();if(typeof thumbsInvalidate==='function')thumbsInvalidate(ex=>ex.st.some(o=>o.key===key))};im.src=svgURL(LIB[key]);return imgCache[key]=im}
 
 let stickers=[],sid=1,selId=null;
 function newSticker(o){const st=Object.assign({id:sid++,kind:'lib',key:'dizzy',x:.5,y:.5,size:.24,rot:0,elev:.35,border:'white',bw:.06,shape:'auto',finish:'none',peel:false,peelAng:135,peelAmt:.2,rmbg:false,tol:30},o);if(st.kind==='lib')st.img=libImg(st.key);return st}
@@ -505,7 +505,7 @@ function removeBg(cc,w,h,tol){
 }
 function proc(st){
  const key=[st.border,st.bw,st.shape,st.finish,st.rmbg,st.tol].join('|');if(st._p&&st._pk===key)return st._p;
- const img=st.img,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,sc=760/Math.max(iw,ih);let w=Math.round(iw*sc),h=Math.round(ih*sc);
+ const img=st.img,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,sc=(st._small?240:760)/Math.max(iw,ih);let w=Math.round(iw*sc),h=Math.round(ih*sc);
  const R=mk(w,h),rc=R.getContext('2d');rc.drawImage(img,0,0,w,h);if(st.rmbg&&st.kind==='upload')removeBg(rc,w,h,st.tol);
  let C=R;if(st.shape!=='auto'){const s=Math.min(w,h);C=mk(s,s);const cc=C.getContext('2d');cc.beginPath();if(st.shape==='circle')cc.arc(s/2,s/2,s/2,0,7);else if(cc.roundRect)cc.roundRect(0,0,s,s,s*.2);else{const q=s*.2;cc.moveTo(q,0);cc.arcTo(s,0,s,s,q);cc.arcTo(s,s,0,s,q);cc.arcTo(0,s,0,0,q);cc.arcTo(0,0,s,0,q);cc.closePath()}cc.clip();cc.drawImage(R,(s-w)/2,(s-h)/2);w=h=s}
  const mx=Math.max(w,h),t=st.border==='none'?0:Math.round(st.bw*mx),pad=t+Math.round(.05*mx),W=w+2*pad,H=h+2*pad,out=mk(W,H),o=out.getContext('2d');
@@ -546,7 +546,7 @@ const cv=$('#cv'),frameEl=$('#frame');let K=1,cache={},dirty={light:true,base:tr
 function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(dirty.light){cache.light=buildLight(cv.width,cv.height);dirty.light=false}if(dirty.base){cache.base=buildBase(cv.width,cv.height,K,cache.light);dirty.base=false}frame()})}
 function frame(){if(!cache.base){schedule();return}const ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.drawImage(cache.base,0,0);ctx.save();ctx.scale(K,K);drawStickers(ctx,K,true);ctx.restore();applyLight(ctx,cv.width,cv.height,cache.light);placeSel()}
 let lastAR='';
-function fit(){{const[a,b]=dims(),k=a+'x'+b;if(lastAR&&k!==lastAR&&typeof drawGrid2==='function'&&!$('#examplesView').hidden)drawGrid2();lastAR=k}
+function fit(){{const[a,b]=dims(),k=a+'x'+b;if(lastAR&&k!==lastAR&&typeof drawGrid2==='function'){if(!$('#examplesView').hidden)drawGrid2();else setTimeout(warmThumbs,300)}lastAR=k}
  const[dw,dh]=dims(),d=DEV(),f=FR[d.f],box=$('#stageIn').getBoundingClientRect(),asp=dw/dh,aw=box.width-48,ah=box.height-(innerWidth>900?72:36);
  const fw=Math.max(120,Math.min(aw/(1+2*f.bz),ah/(1/asp+2*f.bz))),fh=fw/asp;
  frameEl.style.width=fw+'px';frameEl.style.height=fh+'px';frameEl.style.setProperty('--fw',fw+'px');frameEl.style.setProperty('--r',f.r*fw+'px');frameEl.style.setProperty('--bz',f.bz*fw+'px');
@@ -731,28 +731,35 @@ const EXAMPLES=[
 ];
 function exState(ex){const o=clone(DEF);o.dev=S.dev;o.land=S.land;o.cw=S.cw;o.ch=S.ch;o.lock=S.lock;Object.assign(o.mat,ex.mat);Object.assign(o.text,ex.text);Object.assign(o.light,ex.light);if(ex.mat.majorOp&&ex.mat.minorOp===undefined)o.mat.minorOp=ex.mat.majorOp*.4;return o}
 function useExample(i){const snap=mk(cv.width,cv.height);snap.getContext('2d').drawImage(cv,0,0);snap.className='xfade';frameEl.insertBefore(snap,cv.nextSibling);requestAnimationFrame(()=>requestAnimationFrame(()=>{snap.classList.add('go');setTimeout(()=>snap.remove(),400)}));const ex=EXAMPLES[i];S=exState(ex);stickers=ex.st.map(o=>newSticker(o));selId=null;customOpen=false;syncInputs();syncSel();loadFont(S.text.font,S.text.weight);showView('editor');fit();save()}
-function renderThumbs(){if($('#examplesView').hidden)return;const keepS=S,keepSt=stickers;
- $$('#examplesView canvas[data-exi]').forEach(cvs=>{const ex=EXAMPLES[+cvs.dataset.exi];S=exState(ex);ex._st=ex._st||ex.st.map(o=>newSticker(o));stickers=ex._st;
-  try{const[dw,dh]=dims(),W=cvs.width,H=cvs.height,k=W/dw,Lt=buildLight(W,H),b=buildBase(W,H,k,Lt),x=cvs.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(b,0,0);x.save();x.scale(k,k);drawStickers(x,k);x.restore();applyLight(x,W,H,Lt)}catch(e){console.error(e)}});
+const thumbCache=new Map();let thumbQ=[],thumbRaf=0;
+const tKey=c=>c.dataset.exi+'|'+c.width+'x'+c.height;
+function paintThumb(cvs){const c=thumbCache.get(tKey(cvs));if(!c)return false;const x=cvs.getContext('2d');x.clearRect(0,0,cvs.width,cvs.height);x.drawImage(c,0,0);return true}
+function renderThumb(cvs){const keepS=S,keepSt=stickers,ex=EXAMPLES[+cvs.dataset.exi];S=exState(ex);ex._st=ex._st||ex.st.map(o=>{const n=newSticker(o);n._small=true;return n});stickers=ex._st;
+ try{const[dw,dh]=dims(),W=cvs.width,H=cvs.height,k=W/dw,Lt=buildLight(W,H),b=buildBase(W,H,k,Lt),out=mk(W,H),x=out.getContext('2d');x.drawImage(b,0,0);x.save();x.scale(k,k);drawStickers(x,k);x.restore();applyLight(x,W,H,Lt);free(b,Lt&&Lt.shade,Lt&&Lt.glow);thumbCache.set(tKey(cvs),out);paintThumb(cvs)}catch(e){console.error(e)}
  S=keepS;stickers=keepSt}
-let thumbT=0;const thumbsSoon=()=>{clearTimeout(thumbT);thumbT=setTimeout(renderThumbs,150)};
+function pumpThumbs(){if(thumbRaf)return;thumbRaf=requestAnimationFrame(()=>{thumbRaf=0;const t0=performance.now();while(thumbQ.length&&performance.now()-t0<14)renderThumb(thumbQ.shift());if(thumbQ.length)pumpThumbs()})}
+function warmThumbs(){const[tw,th]=dims(),pw=tw>th?220:130,ph=Math.round(pw*th/tw);CATS.forEach(([c])=>{EXAMPLES.map((e,i)=>[e,i]).filter(([e])=>e.c===c).slice(0,3).forEach(([,i])=>{const v=mk(pw,ph);v.dataset.exi=i;if(!thumbCache.has(tKey(v)))thumbQ.push(v)})});pumpThumbs()}
+function renderThumbs(){if($('#examplesView').hidden)return;thumbQ=$$('#examplesView canvas[data-exi]').filter(c=>!paintThumb(c));pumpThumbs()}
+let thumbT=0;const thumbsSoon=()=>{clearTimeout(thumbT);thumbT=setTimeout(renderThumbs,60)};
+function thumbsInvalidate(pred){let hit=false;for(const k of [...thumbCache.keys()]){const ex=EXAMPLES[+k.split('|')[0]];if(ex&&pred(ex)){thumbCache.delete(k);hit=true}}if(hit)thumbsSoon()}
 const DEL=i=>[0,40,75,105,130,150,165,180][Math.min(i,7)];
 const CATS=[['Classic','#2f6b4f'],['Romantic','#d94a72'],['Football','#c8102e'],['Bold','#f06a1c'],['Pastel','#a38be0'],['Minimal','#8d877b'],['Dark','#30323b'],['Cosy','#8b5a3c']];let exCat=null;
 function drawGrid2(){const[tw,th]=dims(),land=tw>th,ar=`${tw}/${th}`,pw=land?220:130,cw=land?440:240;$('#examplesView').classList.toggle('wide',land);$('#folders').hidden=!!exCat;$('#folderOpen').hidden=!exCat;
  if(!exCat){$('#folders').innerHTML=CATS.map(([c,col],ci)=>{const xs=EXAMPLES.map((e,i)=>[e,i]).filter(([e])=>e.c===c);return`<button class="fold enter" data-cat="${c}" style="--fc:${col};animation-delay:${DEL(ci)}ms" aria-label="Open ${c} folder"><span class="bk"></span>${xs.slice(0,3).map(([,i],pi)=>`<canvas data-exi="${i}" width="${pw}" height="${Math.round(pw*th/tw)}" style="--ar:${ar};animation-delay:${DEL(ci)+70+pi*45}ms"></canvas>`).join('')}<span class="fr"><b>${c}</b><span>${xs.length} designs</span></span></button>`}).join('')}
  else{const xs=EXAMPLES.map((e,i)=>[e,i]).filter(([e])=>e.c===exCat);$('#ftitle').textContent=exCat;$('#fcount').textContent=xs.length+' designs';$('#exgrid').innerHTML=xs.map(([ex,i],j)=>`<button class="ex fly" data-ex="${i}" style="animation-delay:${DEL(j)}ms"><canvas data-exi="${i}" width="${cw}" height="${Math.round(cw*th/tw)}" style="--ar:${ar}"></canvas><b>${ex.n}</b><span>${ex.d}</span></button>`).join('')}
- thumbsSoon()}
+ renderThumbs()}
 $('#folders').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){exCat=b.dataset.cat;drawGrid2();$('.scroll').scrollTop=0}});
 $('#fback').onclick=()=>{exCat=null;drawGrid2()};
 drawGrid2();
 $('#exgrid').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b)useExample(+b.dataset.ex)});
 function showView(v){$('.tabs').dataset.v=v;$$('.tabs [data-view]').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));$('#editorView').hidden=v!=='editor';$('#examplesView').hidden=v!=='examples';if(v==='examples')drawGrid2()}
 $('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)showView(b.dataset.view)});
-if(document.fonts)document.fonts.addEventListener('loadingdone',thumbsSoon);
+if(document.fonts)document.fonts.addEventListener('loadingdone',e=>{const f=new Set((e.fontfaces||[]).map(x=>x.family.replace(/["']/g,'')));thumbsInvalidate(ex=>ex.text&&ex.text.content&&f.has(ex.text.font||DEF.text.font))});
 
 /* ---------- start ---------- */
 if(!restore())defaultStickers();
 syncInputs();syncSel();loadFont(S.text.font,S.text.weight);fit();
+setTimeout(warmThumbs,700);
 
 }
 </script>
