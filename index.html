@@ -41,12 +41,18 @@ button,input,select{font:inherit;color:inherit}
 .fold:active{transform:scale(.98)}
 .fold .bk{position:absolute;left:0;right:0;top:12%;bottom:0;background:var(--fc);border-radius:16px;filter:brightness(.82)}
 .fold .bk::before{content:"";position:absolute;left:0;top:-10%;width:46%;height:16%;background:var(--fc);border-radius:12px 14px 0 0}
-.fold canvas{transition:transform 200ms var(--ease-out);position:absolute;top:6%;width:34%;aspect-ratio:1206/2622;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.25);background:#ddd}
+.fold canvas{transition:transform 200ms var(--ease-out);position:absolute;top:6%;width:34%;aspect-ratio:var(--ar,1206/2622);border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.25);background:#ddd}
 .fold canvas:nth-of-type(1){left:8%;top:9%;transform:rotate(-9deg)}
 .fold canvas:nth-of-type(2){left:33%;top:4%;transform:rotate(0deg)}
 .fold canvas:nth-of-type(3){left:58%;top:9%;transform:rotate(9deg)}
 .fold canvas{animation:paperIn 340ms var(--ease-out) backwards}
 @keyframes paperIn{from{translate:0 80%;opacity:0}}
+.wide .exgrid{grid-template-columns:minmax(0,1fr)}
+.wide .ex canvas{border-radius:8px}
+.wide .fold canvas{width:64%;border-radius:5px}
+.wide .fold canvas:nth-of-type(1){left:5%;top:12%;transform:rotate(-6deg)}
+.wide .fold canvas:nth-of-type(2){left:18%;top:5%;transform:rotate(0deg)}
+.wide .fold canvas:nth-of-type(3){left:31%;top:12%;transform:rotate(6deg)}
 .fold .fr{position:absolute;left:0;right:0;bottom:0;height:56%;border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--fc) 78%,transparent),var(--fc));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 -6px 16px rgba(0,0,0,.12);display:flex;flex-direction:column;justify-content:flex-end;padding:12px 13px}
 .fold .fr b{font:600 15px/1.15 Geist,"Geist Mono",system-ui,sans-serif;letter-spacing:-.01em}
 .fold .fr span{font-size:11px;opacity:.85;margin-top:2px}
@@ -55,7 +61,7 @@ button,input,select{font:inherit;color:inherit}
 .exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ex{display:grid;gap:7px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card);cursor:pointer;text-align:left}
 .ex:hover{border-color:var(--mut)}
-.ex canvas{width:100%;aspect-ratio:1206/2622;border-radius:14px;display:block;background:var(--field)}
+.ex canvas{width:100%;aspect-ratio:var(--ar,1206/2622);border-radius:14px;display:block;background:var(--field)}
 .ex b{font-size:12px;font-weight:500;padding:0 2px}
 .ex span{font-size:11px;color:var(--mut);padding:0 2px 2px;line-height:1.35}
 .sec{border:1px solid var(--line);border-radius:12px;padding:14px 14px 10px;margin-bottom:10px;background:var(--card)}
@@ -151,6 +157,9 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
  .fold:hover canvas:nth-of-type(1){transform:translateY(-8px) rotate(-14deg)}
  .fold:hover canvas:nth-of-type(2){transform:translateY(-13px) rotate(0deg)}
  .fold:hover canvas:nth-of-type(3){transform:translateY(-8px) rotate(14deg)}
+ .wide .fold:hover canvas:nth-of-type(1){transform:translateY(-6px) rotate(-10deg)}
+ .wide .fold:hover canvas:nth-of-type(2){transform:translateY(-10px) rotate(0deg)}
+ .wide .fold:hover canvas:nth-of-type(3){transform:translateY(-6px) rotate(10deg)}
  .hd:hover{transform:scale(1.15)}
 }
 .hd{transition:transform 150ms var(--ease-out)}
@@ -536,7 +545,8 @@ function drawStickers(c,k,anim=false){
 const cv=$('#cv'),frameEl=$('#frame');let K=1,cache={},dirty={light:true,base:true},raf=0;
 function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(dirty.light){cache.light=buildLight(cv.width,cv.height);dirty.light=false}if(dirty.base){cache.base=buildBase(cv.width,cv.height,K,cache.light);dirty.base=false}frame()})}
 function frame(){if(!cache.base){schedule();return}const ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.drawImage(cache.base,0,0);ctx.save();ctx.scale(K,K);drawStickers(ctx,K,true);ctx.restore();applyLight(ctx,cv.width,cv.height,cache.light);placeSel()}
-function fit(){
+let lastAR='';
+function fit(){{const[a,b]=dims(),k=a+'x'+b;if(lastAR&&k!==lastAR&&typeof drawGrid2==='function'&&!$('#examplesView').hidden)drawGrid2();lastAR=k}
  const[dw,dh]=dims(),d=DEV(),f=FR[d.f],box=$('#stageIn').getBoundingClientRect(),asp=dw/dh,aw=box.width-48,ah=box.height-(innerWidth>900?72:36);
  const fw=Math.max(120,Math.min(aw/(1+2*f.bz),ah/(1/asp+2*f.bz))),fh=fw/asp;
  frameEl.style.width=fw+'px';frameEl.style.height=fh+'px';frameEl.style.setProperty('--fw',fw+'px');frameEl.style.setProperty('--r',f.r*fw+'px');frameEl.style.setProperty('--bz',f.bz*fw+'px');
@@ -722,21 +732,21 @@ const EXAMPLES=[
 function exState(ex){const o=clone(DEF);o.dev=S.dev;o.land=S.land;o.cw=S.cw;o.ch=S.ch;o.lock=S.lock;Object.assign(o.mat,ex.mat);Object.assign(o.text,ex.text);Object.assign(o.light,ex.light);if(ex.mat.majorOp&&ex.mat.minorOp===undefined)o.mat.minorOp=ex.mat.majorOp*.4;return o}
 function useExample(i){const snap=mk(cv.width,cv.height);snap.getContext('2d').drawImage(cv,0,0);snap.className='xfade';frameEl.insertBefore(snap,cv.nextSibling);requestAnimationFrame(()=>requestAnimationFrame(()=>{snap.classList.add('go');setTimeout(()=>snap.remove(),400)}));const ex=EXAMPLES[i];S=exState(ex);stickers=ex.st.map(o=>newSticker(o));selId=null;customOpen=false;syncInputs();syncSel();loadFont(S.text.font,S.text.weight);showView('editor');fit();save()}
 function renderThumbs(){if($('#examplesView').hidden)return;const keepS=S,keepSt=stickers;
- $$('#examplesView canvas[data-exi]').forEach(cvs=>{const ex=EXAMPLES[+cvs.dataset.exi];S=exState(ex);S.dev='ip16p';S.land=false;ex._st=ex._st||ex.st.map(o=>newSticker(o));stickers=ex._st;
+ $$('#examplesView canvas[data-exi]').forEach(cvs=>{const ex=EXAMPLES[+cvs.dataset.exi];S=exState(ex);ex._st=ex._st||ex.st.map(o=>newSticker(o));stickers=ex._st;
   try{const[dw,dh]=dims(),W=cvs.width,H=cvs.height,k=W/dw,Lt=buildLight(W,H),b=buildBase(W,H,k,Lt),x=cvs.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(b,0,0);x.save();x.scale(k,k);drawStickers(x,k);x.restore();applyLight(x,W,H,Lt)}catch(e){console.error(e)}});
  S=keepS;stickers=keepSt}
 let thumbT=0;const thumbsSoon=()=>{clearTimeout(thumbT);thumbT=setTimeout(renderThumbs,150)};
 const DEL=i=>[0,40,75,105,130,150,165,180][Math.min(i,7)];
 const CATS=[['Classic','#2f6b4f'],['Romantic','#d94a72'],['Football','#c8102e'],['Bold','#f06a1c'],['Pastel','#a38be0'],['Minimal','#8d877b'],['Dark','#30323b'],['Cosy','#8b5a3c']];let exCat=null;
-function drawGrid2(){$('#folders').hidden=!!exCat;$('#folderOpen').hidden=!exCat;
- if(!exCat){$('#folders').innerHTML=CATS.map(([c,col],ci)=>{const xs=EXAMPLES.map((e,i)=>[e,i]).filter(([e])=>e.c===c);return`<button class="fold enter" data-cat="${c}" style="--fc:${col};animation-delay:${DEL(ci)}ms" aria-label="Open ${c} folder"><span class="bk"></span>${xs.slice(0,3).map(([,i],pi)=>`<canvas data-exi="${i}" width="130" height="283" style="animation-delay:${DEL(ci)+70+pi*45}ms"></canvas>`).join('')}<span class="fr"><b>${c}</b><span>${xs.length} designs</span></span></button>`}).join('')}
- else{const xs=EXAMPLES.map((e,i)=>[e,i]).filter(([e])=>e.c===exCat);$('#ftitle').textContent=exCat;$('#fcount').textContent=xs.length+' designs';$('#exgrid').innerHTML=xs.map(([ex,i],j)=>`<button class="ex fly" data-ex="${i}" style="animation-delay:${DEL(j)}ms"><canvas data-exi="${i}" width="240" height="522"></canvas><b>${ex.n}</b><span>${ex.d}</span></button>`).join('')}
+function drawGrid2(){const[tw,th]=dims(),land=tw>th,ar=`${tw}/${th}`,pw=land?220:130,cw=land?440:240;$('#examplesView').classList.toggle('wide',land);$('#folders').hidden=!!exCat;$('#folderOpen').hidden=!exCat;
+ if(!exCat){$('#folders').innerHTML=CATS.map(([c,col],ci)=>{const xs=EXAMPLES.map((e,i)=>[e,i]).filter(([e])=>e.c===c);return`<button class="fold enter" data-cat="${c}" style="--fc:${col};animation-delay:${DEL(ci)}ms" aria-label="Open ${c} folder"><span class="bk"></span>${xs.slice(0,3).map(([,i],pi)=>`<canvas data-exi="${i}" width="${pw}" height="${Math.round(pw*th/tw)}" style="--ar:${ar};animation-delay:${DEL(ci)+70+pi*45}ms"></canvas>`).join('')}<span class="fr"><b>${c}</b><span>${xs.length} designs</span></span></button>`}).join('')}
+ else{const xs=EXAMPLES.map((e,i)=>[e,i]).filter(([e])=>e.c===exCat);$('#ftitle').textContent=exCat;$('#fcount').textContent=xs.length+' designs';$('#exgrid').innerHTML=xs.map(([ex,i],j)=>`<button class="ex fly" data-ex="${i}" style="animation-delay:${DEL(j)}ms"><canvas data-exi="${i}" width="${cw}" height="${Math.round(cw*th/tw)}" style="--ar:${ar}"></canvas><b>${ex.n}</b><span>${ex.d}</span></button>`).join('')}
  thumbsSoon()}
 $('#folders').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){exCat=b.dataset.cat;drawGrid2();$('.scroll').scrollTop=0}});
 $('#fback').onclick=()=>{exCat=null;drawGrid2()};
 drawGrid2();
 $('#exgrid').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b)useExample(+b.dataset.ex)});
-function showView(v){$('.tabs').dataset.v=v;$$('.tabs [data-view]').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));$('#editorView').hidden=v!=='editor';$('#examplesView').hidden=v!=='examples';if(v==='examples')thumbsSoon()}
+function showView(v){$('.tabs').dataset.v=v;$$('.tabs [data-view]').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));$('#editorView').hidden=v!=='editor';$('#examplesView').hidden=v!=='examples';if(v==='examples')drawGrid2()}
 $('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)showView(b.dataset.view)});
 if(document.fonts)document.fonts.addEventListener('loadingdone',thumbsSoon);
 
