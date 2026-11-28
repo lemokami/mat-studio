@@ -14,6 +14,10 @@ Based on [Cutting mat bg generator](https://cutting-mat-generator.vercel.app/) b
 
 - **Examples:** 58 ready-made designs in 9 folders (Classic, Motivation, Romantic, Football fans, Bold, Pastel, Minimal, Dark, Cosy). Tap one to load it, then change anything.
 
+## Example thumbnails
+
+`thumbs/p` (phone), `thumbs/l` (laptop) and `thumbs/w` (16:9 monitor) hold a small WebP preview of every example, so the Examples tab shows instantly. Other screen shapes are drawn in the browser once and cached in IndexedDB. If you add or change an example, regenerate its thumbnails or bump `THUMB_V` in `index.html`.
+
 ## Run it
 
 It's a single HTML file with no build step. Open `index.html` in a browser, or host it on GitHub Pages.
