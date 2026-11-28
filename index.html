@@ -249,7 +249,8 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
  .side.drag{transition:none}
  .grab{display:grid;place-items:center;flex:none;width:100%;height:30px;padding:0;border:0;background:none;cursor:grab;touch-action:none;color:var(--mut)}
  .grab i{width:40px;height:5px;border-radius:5px;background:currentColor;opacity:.55}
- .scroll{overflow-y:auto;overscroll-behavior:contain;padding:0 14px 16px}
+ .scroll{overflow-y:auto;overscroll-behavior:contain;padding:0 14px 16px;touch-action:none}
+ .side{touch-action:none}
  .top{padding:14px 0 12px}
  .top p{max-width:none}
  .credit{display:none}
@@ -916,19 +917,28 @@ syncInputs();syncSel();loadFont(S.text.font,S.text.weight);fit();
 setTimeout(warmThumbs,700);
 
 /* ---------- mobile bottom sheet ---------- */
-{const mq=matchMedia('(max-width:600px)'),side=$('#side'),app=$('.app'),grab=$('#grab'),foot=$('.foot');
-let st='mid',vis=0,d=null;
+/* One gesture drives both the sheet and its content: swipe up grows the sheet, then scrolls; swipe down scrolls to the top, then shrinks. */
+{const mq=matchMedia('(max-width:600px)'),side=$('#side'),app=$('.app'),grab=$('#grab'),foot=$('.foot'),sc=$('.scroll');
+let st='mid',vis=0,d=null,mom=0;
 const snaps=()=>({peek:grab.offsetHeight+foot.offsetHeight,mid:Math.round(innerHeight*.5),full:Math.round(innerHeight*.92)});
 const paint=()=>{side.style.setProperty('--vis',vis+'px')};
-function go(n){if(!mq.matches)return;const sn=snaps();st=n;vis=sn[n];paint();app.style.setProperty('--stb',(n==='peek'?sn.peek:sn.mid)+'px');grab.setAttribute('aria-expanded',n!=='peek')}
+function go(n){if(!mq.matches)return;const sn=snaps();st=n;vis=sn[n];paint();side.dataset.st=n;app.style.setProperty('--stb',(n==='peek'?sn.peek:sn.mid)+'px');grab.setAttribute('aria-expanded',n!=='peek')}
 function reset(){if(mq.matches)go(st);else{side.style.removeProperty('--vis');app.style.removeProperty('--stb')}}
-grab.addEventListener('pointerdown',e=>{if(!mq.matches)return;grab.setPointerCapture(e.pointerId);d={y0:e.clientY,v0:vis,y:e.clientY,t:performance.now(),vy:0,moved:false};side.classList.add('drag')});
-grab.addEventListener('pointermove',e=>{if(!d)return;const sn=snaps(),now=performance.now(),dt=Math.max(1,now-d.t);d.vy=(d.y-e.clientY)/dt;d.y=e.clientY;d.t=now;if(Math.abs(e.clientY-d.y0)>6)d.moved=true;vis=clamp(d.v0+(d.y0-e.clientY),sn.peek,sn.full);paint()});
-const end=()=>{if(!d)return;side.classList.remove('drag');const sn=snaps();let n;
- if(!d.moved)n=st==='peek'?'mid':st==='mid'?'full':'mid';
- else{const proj=vis+d.vy*220;n=Object.keys(sn).reduce((a,b)=>Math.abs(sn[b]-proj)<Math.abs(sn[a]-proj)?b:a)}
- d=null;go(n)};
-grab.addEventListener('pointerup',end);grab.addEventListener('pointercancel',end);
+function fling(v){let last=performance.now();const f=now=>{const dt=now-last;last=now;sc.scrollTop+=v*dt;v*=Math.pow(.94,dt/16);if(Math.abs(v)>.03&&sc.scrollTop>0&&sc.scrollTop<sc.scrollHeight-sc.clientHeight-1)mom=requestAnimationFrame(f)};mom=requestAnimationFrame(f)}
+side.addEventListener('touchstart',e=>{cancelAnimationFrame(mom);d=null;if(!mq.matches||e.touches.length!==1||e.target.closest('input[type=range],input[type=color],.fppop'))return;const t=e.touches[0];d={x:t.clientX,y:t.clientY,ly:t.clientY,lt:performance.now(),v:0,on:false}},{passive:true});
+side.addEventListener('touchmove',e=>{if(!d)return;const t=e.touches[0];
+ if(!d.on){const dx=t.clientX-d.x,dy=t.clientY-d.y;if(Math.abs(dx)<6&&Math.abs(dy)<6)return;if(Math.abs(dx)>Math.abs(dy)){d=null;return}d.on=true;d.ly=t.clientY;d.lt=performance.now();side.classList.add('drag')}
+ e.preventDefault();
+ const sn=snaps(),now=performance.now(),dt=Math.max(1,now-d.lt),step=d.ly-t.clientY;d.v=.7*d.v+.3*(step/dt);d.ly=t.clientY;d.lt=now;
+ if(step>0){const g=Math.min(step,sn.full-vis);vis+=g;sc.scrollTop+=step-g}
+ else{const dn=-step,s=Math.min(dn,sc.scrollTop);sc.scrollTop-=s;vis=Math.max(sn.peek,vis-(dn-s))}
+ paint()},{passive:false});
+const end=()=>{const w=d;d=null;if(!w||!w.on)return;side.classList.remove('drag');const sn=snaps();let v=performance.now()-w.lt>80?0:w.v,n;
+ if(vis>=sn.full-1&&(sc.scrollTop>0||v>0))n='full';
+ else{const pr=vis+v*220;n=Object.keys(sn).reduce((a,b)=>Math.abs(sn[b]-pr)<Math.abs(sn[a]-pr)?b:a)}
+ go(n);if(n==='full'&&Math.abs(v)>.05)fling(v)};
+side.addEventListener('touchend',end);side.addEventListener('touchcancel',end);
+grab.addEventListener('click',()=>go(st==='peek'?'mid':st==='mid'?'full':'mid'));
 grab.addEventListener('keydown',e=>{if(e.key==='ArrowUp')go(st==='peek'?'mid':'full');else if(e.key==='ArrowDown')go(st==='full'?'mid':'peek')});
 document.addEventListener('sheet-mid',()=>{if(st==='full')go('mid')});
 mq.addEventListener('change',reset);addEventListener('resize',reset);
