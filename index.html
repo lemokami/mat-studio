@@ -6,7 +6,7 @@
 <title>Mat Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@600&display=swap">
 <style>
 /*
 VOICE: plain tool, like a well-made dev utility. No decoration in the chrome.
@@ -32,6 +32,19 @@ button,input,select{font:inherit;color:inherit}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;margin:0 0 12px;background:var(--field)}
 .tabs button{border:0;background:none;height:34px;border-radius:7px;cursor:pointer;color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .tabs button[aria-selected=true]{background:var(--btn);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.folders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.fold{position:relative;aspect-ratio:1/1.02;border:0;padding:0;background:none;cursor:pointer;text-align:left;--fc:#888;color:#fff;transition:transform .2s}
+.fold:hover{transform:translateY(-2px)}
+.fold .bk{position:absolute;left:0;right:0;top:12%;bottom:0;background:var(--fc);border-radius:16px;filter:brightness(.82)}
+.fold .bk::before{content:"";position:absolute;left:0;top:-10%;width:46%;height:16%;background:var(--fc);border-radius:12px 14px 0 0}
+.fold canvas{position:absolute;top:7%;width:38%;aspect-ratio:1206/2622;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.25);background:#ddd}
+.fold canvas:nth-of-type(1){left:14%;transform:rotate(-7deg)}
+.fold canvas:nth-of-type(2){left:46%;top:9%;transform:rotate(6deg)}
+.fold .fr{position:absolute;left:0;right:0;bottom:0;height:56%;border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--fc) 78%,transparent),var(--fc));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 -6px 16px rgba(0,0,0,.12);display:flex;flex-direction:column;justify-content:flex-end;padding:12px 13px}
+.fold .fr b{font:600 15px/1.15 Geist,"Geist Mono",system-ui,sans-serif;letter-spacing:-.01em}
+.fold .fr span{font-size:11px;opacity:.85;margin-top:2px}
+.fhead{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.fhead b{display:block;font-size:14px;font-weight:600}.fhead span{font-size:11px;color:var(--mut)}
 .exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ex{display:grid;gap:7px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card);cursor:pointer;text-align:left}
 .ex:hover{border-color:var(--mut)}
@@ -147,9 +160,12 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
 
    <div class="tabs" role="tablist"><button role="tab" data-view="editor" aria-selected="true">Editor</button><button role="tab" data-view="examples" aria-selected="false">Examples</button></div>
    <div id="examplesView" hidden>
-    <p class="note" style="margin:2px 0 12px">Tap a design to load it into the editor. It fits whatever device you have selected, and you can change anything after.</p>
-    <div class="chips" id="excats" style="margin:0 0 12px"></div>
-    <div class="exgrid" id="exgrid"></div>
+    <p class="note" style="margin:2px 0 14px">Open a folder, then tap a design to load it. It fits whatever device you have selected.</p>
+    <div class="folders" id="folders"></div>
+    <div id="folderOpen" hidden>
+     <div class="fhead"><button class="icon" id="fback" aria-label="Back to folders"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button><div><b id="ftitle"></b><span id="fcount"></span></div></div>
+     <div class="exgrid" id="exgrid"></div>
+    </div>
    </div>
    <div id="editorView">
    <section class="sec">
@@ -662,14 +678,17 @@ const EXAMPLES=[
 function exState(ex){const o=clone(DEF);o.dev=S.dev;o.land=S.land;o.cw=S.cw;o.ch=S.ch;o.lock=S.lock;Object.assign(o.mat,ex.mat);Object.assign(o.text,ex.text);Object.assign(o.light,ex.light);if(ex.mat.majorOp&&ex.mat.minorOp===undefined)o.mat.minorOp=ex.mat.majorOp*.4;return o}
 function useExample(i){const ex=EXAMPLES[i];S=exState(ex);stickers=ex.st.map(o=>newSticker(o));selId=null;customOpen=false;syncInputs();syncSel();loadFont(S.text.font,S.text.weight);showView('editor');fit();save()}
 function renderThumbs(){if($('#examplesView').hidden)return;const keepS=S,keepSt=stickers;
- $$('#exgrid [data-ex]').forEach(btn=>{const cvs=btn.querySelector('canvas'),ex=EXAMPLES[+btn.dataset.ex];S=exState(ex);S.dev='ip16p';S.land=false;ex._st=ex._st||ex.st.map(o=>newSticker(o));stickers=ex._st;
+ $$('#examplesView canvas[data-exi]').forEach(cvs=>{const ex=EXAMPLES[+cvs.dataset.exi];S=exState(ex);S.dev='ip16p';S.land=false;ex._st=ex._st||ex.st.map(o=>newSticker(o));stickers=ex._st;
   try{const[dw,dh]=dims(),W=cvs.width,H=cvs.height,k=W/dw,Lt=buildLight(W,H),b=buildBase(W,H,k,Lt),x=cvs.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(b,0,0);x.save();x.scale(k,k);drawStickers(x,k);x.restore();applyLight(x,W,H,Lt)}catch(e){console.error(e)}});
  S=keepS;stickers=keepSt}
 let thumbT=0;const thumbsSoon=()=>{clearTimeout(thumbT);thumbT=setTimeout(renderThumbs,150)};
-const CATS=['Classic','Romantic','Football','Bold','Pastel','Minimal','Dark','Cosy'];let exCat='Classic';
-function drawGrid2(){$('#excats').innerHTML=CATS.map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c===exCat}">${c} <span style="opacity:.55">${EXAMPLES.filter(e=>e.c===c).length}</span></button>`).join('');
- $('#exgrid').innerHTML=EXAMPLES.map((ex,i)=>ex.c!==exCat?'':`<button class="ex" data-ex="${i}"><canvas width="240" height="522"></canvas><b>${ex.n}</b><span>${ex.d}</span></button>`).join('');thumbsSoon()}
-$('#excats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){exCat=b.dataset.cat;drawGrid2()}});
+const CATS=[['Classic','#2f6b4f'],['Romantic','#d94a72'],['Football','#c8102e'],['Bold','#f06a1c'],['Pastel','#a38be0'],['Minimal','#8d877b'],['Dark','#30323b'],['Cosy','#8b5a3c']];let exCat=null;
+function drawGrid2(){$('#folders').hidden=!!exCat;$('#folderOpen').hidden=!exCat;
+ if(!exCat){$('#folders').innerHTML=CATS.map(([c,col])=>{const xs=EXAMPLES.map((e,i)=>[e,i]).filter(([e])=>e.c===c);return`<button class="fold" data-cat="${c}" style="--fc:${col}" aria-label="Open ${c} folder"><span class="bk"></span>${xs.slice(0,2).map(([,i])=>`<canvas data-exi="${i}" width="150" height="326"></canvas>`).join('')}<span class="fr"><b>${c}</b><span>${xs.length} designs</span></span></button>`}).join('')}
+ else{const xs=EXAMPLES.map((e,i)=>[e,i]).filter(([e])=>e.c===exCat);$('#ftitle').textContent=exCat;$('#fcount').textContent=xs.length+' designs';$('#exgrid').innerHTML=xs.map(([ex,i])=>`<button class="ex" data-ex="${i}"><canvas data-exi="${i}" width="240" height="522"></canvas><b>${ex.n}</b><span>${ex.d}</span></button>`).join('')}
+ thumbsSoon()}
+$('#folders').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){exCat=b.dataset.cat;drawGrid2();$('.scroll').scrollTop=0}});
+$('#fback').onclick=()=>{exCat=null;drawGrid2()};
 drawGrid2();
 $('#exgrid').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b)useExample(+b.dataset.ex)});
 function showView(v){$$('.tabs [data-view]').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));$('#editorView').hidden=v!=='editor';$('#examplesView').hidden=v!=='examples';if(v==='examples')thumbsSoon()}
