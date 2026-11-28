@@ -2,11 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Mat Studio">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mat Studio · Free cutting mat wallpaper generator</title>
 <meta name="description" content="Make free cutting-mat wallpapers sized for your exact iPhone, Android, iPad or Mac. Pick a colour and grid, add centred text, holographic stickers and soft sunlight, then download a full-resolution PNG. 58 ready-made designs.">
 <meta name="keywords" content="cutting mat wallpaper, cutting mat background, iphone wallpaper, lock screen wallpaper, desktop wallpaper, grid wallpaper, wallpaper generator, aesthetic wallpaper, free wallpaper">
@@ -53,7 +49,7 @@ LAYOUT: 380px sidebar of titled sections, sticky download bar; preview on top be
 :root[data-theme=light]{color-scheme:light;--bg:#f4f4f3;--side:#fbfbfa;--card:#fbfbfa;--ink:#141414;--mut:#6f6f6f;--line:#e1e1df;--field:#ffffff;--btn:#ededeb;--dot:#d6d6d3}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:13px/1.5 "Geist Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 "Geist Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 .app{display:grid;grid-template-columns:380px minmax(0,1fr);height:100dvh}
 .side{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--side);min-height:0}
@@ -160,7 +156,7 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
 .pad button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pad svg{width:14px;height:14px}
 .note{color:var(--mut);font-size:11px;margin:4px 0 6px}
-.foot{display:flex;gap:8px;padding:14px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--side)}
+.foot{display:flex;gap:8px;padding:14px 22px;border-top:1px solid var(--line);background:var(--side)}
 .foot .btn{flex:1;height:40px;font-weight:500}
 .foot .size{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--mut);font-size:12px;white-space:nowrap}
 .credit{color:var(--mut);font-size:11px;margin:14px 0 0}
@@ -199,7 +195,7 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
 .stbar button[aria-pressed=true]{background:#eee;color:#111}
 .stbar .x{color:#ff8a80}
 .stbar i{width:1px;align-self:stretch;margin:5px 2px;background:#2e2e2e}
-.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));width:max-content;z-index:60;max-width:calc(100vw - 28px);padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transform:translate(-50%,-10px);pointer-events:none;transition:opacity 200ms ease,transform 240ms var(--ease-out)}
+.toast{position:fixed;left:50%;top:14px;width:max-content;z-index:60;max-width:calc(100vw - 28px);padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transform:translate(-50%,-10px);pointer-events:none;transition:opacity 200ms ease,transform 240ms var(--ease-out)}
 :root[data-theme=dark] .toast{background:#1d1d1d;color:var(--ink);box-shadow:0 0 0 1px #333,0 10px 30px rgba(0,0,0,.5)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:var(--mut);font-size:11px;margin:0;pointer-events:none}
@@ -251,7 +247,6 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
 }
 @media(max-width:600px){
  .app{display:block;height:100dvh;overflow:hidden}
- .stageIn{top:env(safe-area-inset-top)}
  .stage{position:fixed;left:0;right:0;top:0;bottom:var(--stb,50dvh);height:auto;min-height:0;order:0;border-bottom:0;z-index:1}
  .side{position:fixed;left:0;right:0;bottom:-60px;height:calc(92dvh + 60px);z-index:10;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.35);transition:transform 320ms var(--ease-out);overflow:hidden;will-change:transform}
  .foot{transition:transform 320ms var(--ease-out);will-change:transform}
