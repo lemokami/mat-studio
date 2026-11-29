@@ -255,6 +255,10 @@ input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-rad
  .grab i{width:40px;height:5px;border-radius:5px;background:currentColor;opacity:.55}
  .scroll{overflow-y:auto;overscroll-behavior:contain;padding:0 14px 16px;touch-action:none;-webkit-overflow-scrolling:touch}
  .side{touch-action:none}
+ .foot,.grab{touch-action:none}
+ /* cheaper folder cards on phones: no live blur, no filter */
+ .fold .fr{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .fold .bk{filter:none;background:color-mix(in srgb,var(--fc) 82%,#000)}
  .top{padding:14px 0 12px}
  .top p{max-width:none}
  .credit{display:none}
@@ -475,7 +479,7 @@ const DEVICES=[
  DEVICES.unshift({g:'This device',id:'mine',n:'My screen',w:touch?mn:mx,h:touch?mx:mn,f:!touch?'monitor':css<600?(ios?'island':'punch'):'tablet'})}catch(e){}})();
 const FR={island:{r:.135,bz:.035},notch:{r:.12,bz:.035},home:{r:.05,bz:.04},punch:{r:.1,bz:.03},tablet:{r:.05,bz:.035},laptop:{r:.012,bz:.016},monitor:{r:.006,bz:.012},watch:{r:.24,bz:.06}};
 const FONTS={'Instrument Serif':[400],'Inter':[400,600,800],'Space Grotesk':[400,700],'Archivo Black':[400],'Bebas Neue':[400],'Anton':[400],'DM Serif Display':[400],'Playfair Display':[400,700,900],'Fraunces':[400,700,900],'Syne':[400,700,800],'Unbounded':[400,700,900],'Rubik Mono One':[400],'Righteous':[400],'Shrikhand':[400],'Lobster':[400],'Pacifico':[400],'Caveat':[400,700],'Permanent Marker':[400],'Monoton':[400],'Press Start 2P':[400],'JetBrains Mono':[400,700],
- 'Bungee':[400],'Bangers':[400],'Luckiest Guy':[400],'Lilita One':[400],'Titan One':[400],'Chewy':[400],'Fredoka':[400,600,700],'Baloo 2':[400,700,800],'Sniglet':[400,800],'Modak':[400],'Rubik Bubbles':[400],'Bagel Fat One':[400],'Rubik Wet Paint':[400],'Rubik Glitch':[400],'Dela Gothic One':[400],'Abril Fatface':[400],'Rampart One':[400],'Amatic SC':[400,700],'Indie Flower':[400],'Gochi Hand':[400],'Silkscreen':[400,700],'VT323':[400],'Major Mono Display':[400]};
+ 'Bungee':[400],'Bangers':[400],'Luckiest Guy':[400],'Lilita One':[400],'Titan One':[400],'Chewy':[400],'Fredoka':[400,600,700],'Baloo 2':[400,700,800],'Sniglet':[400,800],'Modak':[400],'Rubik Bubbles':[400],'Bagel Fat One':[400],'Rubik Wet Paint':[400],'Rubik Glitch':[400],'Dela Gothic One':[400],'Abril Fatface':[400],'Rampart One':[400],'Amatic SC':[400,700],'Indie Flower':[400],'Gochi Hand':[400],'Silkscreen':[400,700],'Noto Sans Tamil':[400,700],'Noto Serif Tamil':[400,700],'Anek Tamil':[400,700],'Baloo Thambi 2':[400,700],'Mukta Malar':[400,700],'Noto Sans Malayalam':[400,700],'Noto Serif Malayalam':[400,700],'Manjari':[400,700],'Baloo Chettan 2':[400,700],'Noto Sans Devanagari':[400,700],'Hind':[400,700],'Noto Sans Telugu':[400,700],'Noto Sans Kannada':[400,700],'Noto Sans Bengali':[400,700],'Noto Sans Gujarati':[400,700],'VT323':[400],'Major Mono Display':[400]};
 const LABEL_FONTS=['Space Grotesk','Inter','JetBrains Mono','Archivo Black','Bebas Neue'];
 const MATS=[['Classic','#2f6b4f','#e6f0b8'],['Cherry','#d8312f','#ffe2dc'],['Garden','#3c8b3a','#e6ffdc'],['Cobalt','#2456d4','#e1eaff'],['Midnight','#17181d','#d7dbe5'],['Teal','#0e8a84','#dcfffb'],['Bubblegum','#ee7fb1','#fff0f6'],['Tangerine','#f06a1c','#fff0e2'],['Lilac','#8e79e5','#f3efff'],['Sand','#e6d9bf','#6c5a3c'],['Graphite','#4a4d53','#e9ebef']];
 
@@ -584,9 +588,9 @@ function drawGrid(c,G,Lt){
  if(M.glints){const r=rng(77);for(let i=0;i<=G.nx;i++)for(let j=0;j<=G.ny;j++){const x=X+i*G.cell,y=Y+j*G.cell,v=r(),lv=Lt?lightAt(Lt,x,y):.55,b=Math.min(1,(.15+lv)*(.45+v*.75));if(b<.14)continue;glint(c,x,y,G.cell*.075*M.glintSize*(.5+b*.9),b,u)}}
 }
 function textLines(c,dx=0,stroke=false){
- const T=S.text,[dw,dh]=dims(),fs=T.size*U();c.font=`${T.italic?'italic ':''}${T.weight} ${fs}px "${T.font}",sans-serif`;c.textBaseline='middle';c.textAlign='left';
+ const T=S.text,[dw,dh]=dims(),fs=T.size*U();c.font=`${T.italic?'italic ':''}${T.weight} ${fs}px "${T.font}",${fbStack(T.content)}sans-serif`;c.textBaseline='middle';c.textAlign='left';
  const lines=(T.upper?T.content.toUpperCase():T.content).split('\n'),lh=fs*T.lineH,y0=T.y*dh-(lines.length-1)*lh/2,sp=T.spacing/100*fs;
- lines.forEach((ln,i)=>{const y=y0+i*lh;if(!sp){const x=dw/2-c.measureText(ln).width/2+dx;if(stroke)c.strokeText(ln,x,y);c.fillText(ln,x,y);return}const ch=[...ln],ws=ch.map(s=>c.measureText(s).width);let x=dw/2-(ws.reduce((a,b)=>a+b,0)+sp*(ch.length-1))/2+dx;ch.forEach((s,j)=>{if(stroke)c.strokeText(s,x,y);c.fillText(s,x,y);x+=ws[j]+sp})});
+ lines.forEach((ln,i)=>{const y=y0+i*lh;if(!sp){const x=dw/2-c.measureText(ln).width/2+dx;if(stroke)c.strokeText(ln,x,y);c.fillText(ln,x,y);return}const ch=gSplit(ln),ws=ch.map(s=>c.measureText(s).width);let x=dw/2-(ws.reduce((a,b)=>a+b,0)+sp*(ch.length-1))/2+dx;ch.forEach((s,j)=>{if(stroke)c.strokeText(s,x,y);c.fillText(s,x,y);x+=ws[j]+sp})});
 }
 function buildBase(W,H,k,Lt){
  const[dw,dh]=dims(),M=S.mat,T=S.text,G=geom(),cv=mk(W,H),c=cv.getContext('2d');c.scale(k,k);
@@ -738,12 +742,18 @@ $('#stageIn').addEventListener('dragover',e=>e.preventDefault());
 $('#stageIn').addEventListener('drop',e=>{e.preventDefault();addFiles(e.dataTransfer.files)});
 
 /* ---------- fonts ---------- */
+const SCRIPTS=[[/[\u0B80-\u0BFF]/,'Noto Sans Tamil'],[/[\u0D00-\u0D7F]/,'Noto Sans Malayalam'],[/[\u0900-\u097F]/,'Noto Sans Devanagari'],[/[\u0C00-\u0C7F]/,'Noto Sans Telugu'],[/[\u0C80-\u0CFF]/,'Noto Sans Kannada'],[/[\u0980-\u09FF]/,'Noto Sans Bengali'],[/[\u0A80-\u0AFF]/,'Noto Sans Gujarati']];
+/* Latin-only fonts have no glyphs for these scripts, so text in them falls back to a matching Noto font (loaded on demand) */
+const scriptFB=t=>SCRIPTS.filter(([r])=>r.test(t||'')).map(([,f])=>f);
+const fbStack=t=>scriptFB(t).map(f=>`"${f}",`).join('');
+const gSplit=(()=>{try{const sg=new Intl.Segmenter(undefined,{granularity:'grapheme'});return t=>[...sg.segment(t)].map(x=>x.segment)}catch(e){return t=>[...t]}})();
 const fontLinks={};
 function loadFont(f,w){if(!fontLinks[f]){const ws=FONTS[f]||[400],l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='anonymous';l.href=`https://fonts.googleapis.com/css2?family=${f.replace(/ /g,'+')}${ws.length>1||ws[0]!==400?':wght@'+ws.join(';'):''}&display=swap`;l.onload=()=>loadFont(f,w);document.head.appendChild(l);fontLinks[f]=l}
- if(document.fonts&&document.fonts.load){const smp=(S&&S.text&&f===S.text.font&&S.text.content.trim())||'Aa',redraw=()=>{dirty.base=true;schedule()};
+ if(document.fonts&&document.fonts.load){const smp=(S&&S.text&&(f===S.text.font||scriptFB(S.text.content).includes(f))&&S.text.content.trim())||'Aa',redraw=()=>{dirty.base=true;schedule()};
   document.fonts.load(`${w||400} 40px "${f}"`,smp).then(redraw).catch(()=>{});
   /* Firefox can resolve load() before the font file is usable, so redraw once more shortly after */
-  setTimeout(redraw,700)}}
+  setTimeout(redraw,700)}
+ if(!loadFont.busy&&S&&S.text){loadFont.busy=1;scriptFB(S.text.content).forEach(x=>loadFont(x,S.text.weight));loadFont.busy=0}}
 if(document.fonts){document.fonts.addEventListener('loadingdone',()=>{dirty.base=true;schedule()});document.fonts.ready.then(()=>{dirty.base=true;schedule()})}
 setTimeout(()=>new Set(EXAMPLES.map(e=>e.text&&e.text.font).filter(Boolean)).forEach(f=>loadFont(f)),0);
 $('#font').innerHTML=Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('');
@@ -752,7 +762,8 @@ $('#bold').addEventListener('input',e=>{S.text.weight=e.target.checked?boldW(S.t
 
 /* ---------- font picker (Figma-style: names in their own typeface, grouped, searchable, live preview) ---------- */
 const FCAT={'Inter':'Sans serif','Space Grotesk':'Sans serif','Syne':'Sans serif','Unbounded':'Sans serif','Archivo Black':'Sans serif','Instrument Serif':'Serif','DM Serif Display':'Serif','Playfair Display':'Serif','Fraunces':'Serif','Anton':'Display','Bebas Neue':'Display','Rubik Mono One':'Display','Righteous':'Display','Shrikhand':'Display','Monoton':'Retro','Press Start 2P':'Retro','Lobster':'Script','Pacifico':'Script','Caveat':'Script','Permanent Marker':'Script','JetBrains Mono':'Monospace','Bungee':'Display','Dela Gothic One':'Display','Abril Fatface':'Serif','Rampart One':'Display','Bangers':'Fun','Luckiest Guy':'Fun','Lilita One':'Fun','Titan One':'Fun','Chewy':'Fun','Fredoka':'Fun','Baloo 2':'Fun','Sniglet':'Fun','Modak':'Fun','Rubik Bubbles':'Fun','Bagel Fat One':'Fun','Rubik Wet Paint':'Fun','Rubik Glitch':'Fun','Amatic SC':'Script','Indie Flower':'Script','Gochi Hand':'Script','Silkscreen':'Retro','VT323':'Retro','Major Mono Display':'Retro'};
-const FGROUPS=['Fun','Display','Sans serif','Serif','Script','Retro','Monospace'];
+Object.assign(FCAT,{'Noto Sans Tamil':'Indian languages','Noto Serif Tamil':'Indian languages','Anek Tamil':'Indian languages','Baloo Thambi 2':'Indian languages','Mukta Malar':'Indian languages','Noto Sans Malayalam':'Indian languages','Noto Serif Malayalam':'Indian languages','Manjari':'Indian languages','Baloo Chettan 2':'Indian languages','Noto Sans Devanagari':'Indian languages','Hind':'Indian languages','Noto Sans Telugu':'Indian languages','Noto Sans Kannada':'Indian languages','Noto Sans Bengali':'Indian languages','Noto Sans Gujarati':'Indian languages'});
+const FGROUPS=['Fun','Display','Sans serif','Serif','Script','Retro','Monospace','Indian languages'];
 let fpOpen=false,fpHi=0,fpItems=[],fpOrig=null;
 const CHECK='<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5l2.6 2.5L11 4.5"/></svg>';
 function fpLabel(){const f=S.text.font;$('#fpcur').textContent=f;$('#fpcur').style.fontFamily=`'${f}',sans-serif`}
@@ -788,6 +799,7 @@ function changed(p){const g=p.split('.')[0];
  if(p==='light.intensity')S.light.shadow=Math.min(.85,S.light.intensity*.65);
  if(g==='light')dirty.light=dirty.base=true;else if(g==='mat'||g==='text')dirty.base=true;
  if(p==='mat.surface')dirty.light=true;
+ if(p==='text.content')loadFont(S.text.font,S.text.weight);
  if(p==='text.font'){if(S.text.weight>400)S.text.weight=boldW(S.text.font);loadFont(S.text.font,S.text.weight)}
  vis();if(['lock','cw','ch','land'].includes(g))fit();else schedule();save()}
 $$('[data-k]').forEach(el=>el.addEventListener('input',()=>{const p=el.dataset.k;const v=el.type==='checkbox'?el.checked:(el.type==='range'||el.type==='number')?+el.value:el.value;setP(p,v);outp(el);changed(p)}));
@@ -806,7 +818,7 @@ $('#theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':
 let dl=null;try{if(window.claude&&claude.use)claude.use('downloads').then(n=>{dl=n}).catch(()=>{})}catch(e){}
 $('#dl').onclick=async()=>{
  const btn=$('#dl'),[dw,dh]=dims();btn.disabled=true;btn.textContent='Rendering…';
- try{try{await document.fonts.load(`${S.text.weight} 40px "${S.text.font}"`,S.text.content||"Aa")}catch(e){}
+ try{try{await document.fonts.load(`${S.text.weight} 40px "${S.text.font}"`,S.text.content||"Aa");await Promise.all(scriptFB(S.text.content).map(f=>document.fonts.load(`${S.text.weight} 40px "${f}"`,S.text.content)))}catch(e){}
   const Lt=buildLight(dw,dh),b=buildBase(dw,dh,1,Lt),c=mk(dw,dh),x=c.getContext('2d');x.drawImage(b,0,0);drawStickers(x,1);applyLight(x,dw,dh,Lt);
   const blob=await new Promise(r=>c.toBlob(r,'image/png')),name=`cutting-mat-${DEV().n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')}-${dw}x${dh}.png`;
   let done=false;if(dl){try{await dl.save({filename:name,data:blob});done=true}catch(e){if(e&&e.code==='declined')done=true}}
@@ -910,7 +922,7 @@ const DEL=i=>[0,40,75,105,130,150,165,180][Math.min(i,7)];
 const CATS=[['Classic','#2f6b4f'],['Motivation','#c9971c'],['Romantic','#d94a72'],['Football','#c8102e'],['Bold','#f06a1c'],['Pastel','#a38be0'],['Minimal','#8d877b'],['Dark','#30323b'],['Cosy','#8b5a3c']];let exCat=null;
 function drawGrid2(){const ta=thumbAsp();prefetchThumbs();const[tw,th]=dims(),land=tw>th,ar=`${tw}/${th}`,pw=land?220:130,cw=land?440:240;$('#examplesView').classList.toggle('wide',land);$('#folders').hidden=!!exCat;$('#folderOpen').hidden=!exCat;
  if(!exCat){$('#folders').innerHTML=CATS.map(([c,col],ci)=>{const xs=EXAMPLES.map((e,i)=>[e,i]).filter(([e])=>e.c===c);return`<button class="fold enter" data-cat="${c}" style="--fc:${col};animation-delay:${DEL(ci)}ms" aria-label="Open ${c} folder"><span class="bk"></span>${xs.slice(0,3).map(([,i],pi)=>(ta?`<img class="pp" data-exi="${i}" src="${thumbURL(ta,i)}" alt="" decoding="async" fetchpriority="high" style="--ar:${TAR[ta]};animation-delay:${DEL(ci)+70+pi*45}ms">`:`<canvas class="pp" data-exi="${i}" width="${pw}" height="${Math.round(pw*th/tw)}" style="--ar:${ar};animation-delay:${DEL(ci)+70+pi*45}ms"></canvas>`)).join('')}<span class="fr"><b>${c}</b><span>${xs.length} designs</span></span></button>`}).join('')}
- else{const xs=EXAMPLES.map((e,i)=>[e,i]).filter(([e])=>e.c===exCat);$('#ftitle').textContent=exCat;$('#fcount').textContent=xs.length+' designs';$('#exgrid').innerHTML=xs.map(([ex,i],j)=>`<button class="ex fly" data-ex="${i}" style="animation-delay:${DEL(j)}ms">${ta?`<img class="pp" data-exi="${i}" src="${thumbURL(ta,i)}" alt="" decoding="async" style="--ar:${TAR[ta]}">`:`<canvas class="pp" data-exi="${i}" width="${cw}" height="${Math.round(cw*th/tw)}" style="--ar:${ar}"></canvas>`}<b>${ex.n}</b><span>${ex.d}</span></button>`).join('')}
+ else{const xs=EXAMPLES.map((e,i)=>[e,i]).filter(([e])=>e.c===exCat);$('#ftitle').textContent=exCat;$('#fcount').textContent=xs.length+' designs';$('#exgrid').innerHTML=xs.map(([ex,i],j)=>`<button class="ex fly" data-ex="${i}" style="animation-delay:${DEL(j)}ms">${ta?`<img class="pp" data-exi="${i}" src="${thumbURL(ta,i)}" alt="" decoding="async" loading="lazy" style="--ar:${TAR[ta]}">`:`<canvas class="pp" data-exi="${i}" width="${cw}" height="${Math.round(cw*th/tw)}" style="--ar:${ar}"></canvas>`}<b>${ex.n}</b><span>${ex.d}</span></button>`).join('')}
  renderThumbs()}
 $('#folders').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){exCat=b.dataset.cat;drawGrid2();$('.scroll').scrollTop=0}});
 $('#fback').onclick=()=>{exCat=null;drawGrid2()};
@@ -934,13 +946,13 @@ const rub=(x,l)=>l*(1-Math.exp(-x/l));
 const show=r=>r<mid?mid-rub(mid-r,90):r>full?full+rub(r-full,36):r;
 const paint=()=>{const ty=full-show(raw);side.style.transform=`translateY(${ty}px)`;foot.style.transform=`translateY(${-EX-ty}px)`};
 function measure(){full=Math.round(innerHeight*.92);mid=Math.round(innerHeight*.5);side.style.height=(full+EX)+'px';app.style.setProperty('--stb',mid+'px')}
-function go(n){if(!mq.matches)return;measure();st=n;raw=n==='full'?full:mid;paint();grab.setAttribute('aria-expanded',n==='full')}
+function go(n){if(!mq.matches)return;measure();st=n;side.dataset.st=n;raw=n==='full'?full:mid;paint();grab.setAttribute('aria-expanded',n==='full')}
 function reset(){if(mq.matches)go(st);else{['transform','height'].forEach(k=>{side.style[k]='';foot.style[k]=''});app.style.removeProperty('--stb')}}
 function fling(v){let last=performance.now();const f=now=>{const dt=now-last;last=now;sc.scrollTop+=v*dt;v*=Math.pow(.94,dt/16);if(Math.abs(v)>.03&&sc.scrollTop>0&&sc.scrollTop<sc.scrollHeight-sc.clientHeight-1)mom=requestAnimationFrame(f)};mom=requestAnimationFrame(f)}
 side.addEventListener('touchstart',e=>{cancelAnimationFrame(mom);d=null;if(!mq.matches||e.touches.length!==1||e.target.closest('input[type=range],input[type=color],.fppop'))return;const t=e.touches[0];d={x:t.clientX,y:t.clientY,ly:t.clientY,lt:performance.now(),v:0,on:false}},{passive:true});
 side.addEventListener('touchmove',e=>{if(!d)return;const t=e.touches[0];
  if(!d.on){const dx=t.clientX-d.x,dy=t.clientY-d.y;if(Math.abs(dx)<6&&Math.abs(dy)<6)return;if(Math.abs(dx)>Math.abs(dy)){d=null;return}d.on=true;d.ly=t.clientY;d.lt=performance.now();side.classList.add('drag')}
- e.preventDefault();
+ if(e.cancelable)e.preventDefault();
  const now=performance.now(),dt=Math.max(1,now-d.lt),step=d.ly-t.clientY;d.v=.7*d.v+.3*(step/dt);d.ly=t.clientY;d.lt=now;
  if(step>0){let r=step;if(raw<full){const g=Math.min(r,full-raw);raw+=g;r-=g}
   if(r>0){const room=sc.scrollHeight-sc.clientHeight-sc.scrollTop,s=Math.min(r,Math.max(0,room));sc.scrollTop+=s;raw+=r-s}}
